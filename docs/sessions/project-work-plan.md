@@ -15,7 +15,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 1 | Author or import the solution plan | no | 2026-12-08 |
 | 2 | Challenge the plan, then break it into numbered sessions | no | 2026-12-08 |
 | 3 | The skeleton | no | 2026-12-08 |
-| 4 | The rule, the referee and the workbook | — | not declared |
+| 4 | The rule, the referee and the workbook | no | 2026-12-08 |
 | 5 | The tables and the README's first sections | — | not declared |
 | 6 | Play it, why it works, what it is | — | not declared |
 | 7 | How it was found | — | not declared |
@@ -40,3 +40,9 @@ Challenge the solution plan for the Tower of Hanoi worksheet and break it into n
 **Releasable: no.**
 
 Lay down the skeleton of the rule module: write package.json (private ES module, MIT, Node 20 or later, `node --test` as its test script, no dependencies) and the MIT LICENSE in the author's git name, darndestdabbler, for 2026; write src/hanoi.js with its five exports (iterate, worksheet, solve, recursive, play) whose argument checks are written in full and throw the plan's RangeError, each body otherwise throwing Error("not yet"), and src/hanoi.test.js with the Refusals tests and the test that src/hanoi.js imports nothing; and declare the `node` suite in dabbler.yaml under testing.suites, replacing the comment that says no suite is declared.
+
+### Session 4 — The rule, the referee and the workbook
+
+**Releasable: no.**
+
+Write the rule, the referee and the workbook fixture in src/hanoi.js and its tests: implement iterate, worksheet and solve with the Each iteration and The new smallest disc tests (positions counted from 0); implement recursive and play (returning legal, finishedOn, failedAt, reason and pegs, as the plan's Contract says) with the Legal and complete, Same as recursion and The referee catches cheating tests; and transcribe the Patterns sheet of D:\TowerOfHanoi.xlsx (six goals, one to four discs, each a list of [from, to] pairs) into src/workbook.fixture.json, reading the workbook in place and committing no copy of it, with The workbook fixture test requiring solve to equal it exactly.

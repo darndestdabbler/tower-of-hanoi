@@ -22,6 +22,13 @@
       "dateTime": "2026-12-08T22:48:02.243000-05:00",
       "task": "Lay down the skeleton of the rule module: write package.json (private ES module, MIT, Node 20 or later, `node --test` as its test script, no dependencies) and the MIT LICENSE in the author's git name, darndestdabbler, for 2026; write src/hanoi.js with its five exports (iterate, worksheet, solve, recursive, play) whose argument checks are written in full and throw the plan's RangeError, each body otherwise throwing Error(\"not yet\"), and src/hanoi.test.js with the Refusals tests and the test that src/hanoi.js imports nothing; and declare the `node` suite in dabbler.yaml under testing.suites, replacing the comment that says no suite is declared.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 4,
+      "dateTime": "2026-12-08T22:50:44.971000-05:00",
+      "task": "Write the rule, the referee and the workbook fixture in src/hanoi.js and its tests: implement iterate, worksheet and solve with the Each iteration and The new smallest disc tests (positions counted from 0); implement recursive and play (returning legal, finishedOn, failedAt, reason and pegs, as the plan's Contract says) with the Legal and complete, Same as recursion and The referee catches cheating tests; and transcribe the Patterns sheet of D:\\TowerOfHanoi.xlsx (six goals, one to four discs, each a list of [from, to] pairs) into src/workbook.fixture.json, reading the workbook in place and committing no copy of it, with The workbook fixture test requiring solve to equal it exactly.",
+      "releasable": false
     }
   ]
 }
