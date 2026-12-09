@@ -182,6 +182,14 @@ root and open <http://localhost:8000/page/>:
 python -m http.server
 ```
 
+The rule is also in C#, as the author first coded it, in
+[`dotnet/`](dotnet/). It grows the move list as a linked list, one disc
+at a time: each move carries its move number, every number doubles at
+each level, which retires the row, and each move whose number was odd
+gains a move to the spare peg before it and one from the spare peg after
+it. Its tests check it against the same workbook. How it works, and how
+to run it with the .NET 10 SDK, is in [its README](dotnet/README.md).
+
 ## Why it works
 
 The usual solution is recursive. To get a tower of `n` discs from peg `a`

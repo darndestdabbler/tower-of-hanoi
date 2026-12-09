@@ -17,6 +17,12 @@ testing:
       covers: ["src"]
       test_roots: [src]
       test_glob: "*.test.js"
+    - name: dotnet
+      command: dotnet test DarndestDabbler.TowerOfHanoi.sln
+      expensive: true
+      covers: ["dotnet"]
+      test_roots: [dotnet]
+      test_glob: "*Tests.cs"
 
 # Step (f) of the lifecycle: pack, then push to a feed. A session that
 # declared itself releasable publishes through these -- both argv, never
