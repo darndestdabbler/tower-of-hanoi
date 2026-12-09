@@ -14,6 +14,14 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | ---: | --- | --- | --- |
 | 1 | Author or import the solution plan | no | 2026-12-08 |
 | 2 | Challenge the plan, then break it into numbered sessions | no | 2026-12-08 |
+| 3 | The skeleton | no | 2026-12-08 |
+| 4 | The rule, the referee and the workbook | — | not declared |
+| 5 | The tables and the README's first sections | — | not declared |
+| 6 | Play it, why it works, what it is | — | not declared |
+| 7 | How it was found | — | not declared |
+| 8 | Handoff to the blog | — | not declared |
+| 9 | The interactive page | — | not declared |
+| 10 | Recursion on the worksheet (only if the author asks) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -26,3 +34,9 @@ Write the solution plan for the Tower of Hanoi worksheet repository from the aut
 **Releasable: no.**
 
 Challenge the solution plan for the Tower of Hanoi worksheet and break it into numbered sessions. First, docs/planning/solution-plan.md gains a Rationale section that tests its cuts: whether the one module (src/hanoi.js) and the README table generator (src/tables.js) should each exist, whether each export's contract is a promise a test can prove, whether the dependency direction (page and tables depend on the rule, the rule on nothing) hides the decisions most likely to change, a decision on each deferred cut (a page module; four or more pegs), and a confirmation or change of the proposed release (1.0.0, with no packaging block and no release session, because nothing is packed or pushed). Then docs/sessions/session-plan.md gains the numbered sessions from 3 on, each with step 1 Register and at most about three work steps, ordered so the skeleton (package.json, LICENSE, the stubbed src/hanoi.js and its test file, and the node --test suite declared in dabbler.yaml) comes first, the rule and the workbook fixture next, then the README, the interactive page and the handoff. No code, project, build file, test, dabbler.yaml suite or packaging is touched.
+
+### Session 3 — The skeleton
+
+**Releasable: no.**
+
+Lay down the skeleton of the rule module: write package.json (private ES module, MIT, Node 20 or later, `node --test` as its test script, no dependencies) and the MIT LICENSE in the author's git name, darndestdabbler, for 2026; write src/hanoi.js with its five exports (iterate, worksheet, solve, recursive, play) whose argument checks are written in full and throw the plan's RangeError, each body otherwise throwing Error("not yet"), and src/hanoi.test.js with the Refusals tests and the test that src/hanoi.js imports nothing; and declare the `node` suite in dabbler.yaml under testing.suites, replacing the comment that says no suite is declared.
