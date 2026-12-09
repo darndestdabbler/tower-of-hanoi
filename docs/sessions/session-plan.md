@@ -333,3 +333,123 @@ settings, the source set to GitHub Actions and the custom domain set to
 certificate is issued; in the `github-pages` environment, a deployment
 tag rule `*.*.*` beside the default branch, without which a deployment
 from a tag is refused; and the tag 1.1.0, which publishes the page.
+
+### Session 13: The move table, built the way the author built it
+
+The author asked for this in a consult on 2026-12-09. The page as it
+stands writes each column in one jump and then plays discs on pegs, so
+it shows a solution unfolding and not how he found it. The page's main
+animation becomes the building of his move table, drawn as a
+spreadsheet and following the *Patterns* sheet of his workbook: all six
+games side by side, one to four discs, each game made from the one
+before it, one copied value at a time. Playing a game on the pegs stays,
+as a second thing a reader opens when he wants it. This replaces
+"Animation 1" as sessions 9 and 10 built it.
+
+**The sheet.** Six games side by side, in the workbook's order of goals:
+`1, 0`, `1, 2`, `0, 2`, `0, 1`, `2, 1`, `2, 0`. Each game is two cells
+wide, From and To. At the top is the goals block: the headings "Start
+Peg" and "End Peg" over each game and the two pegs under them. Below
+it, with a blank row or more between blocks, is one block for each of
+one, two, three and four discs. A block has "From" and "To" headings
+over each game, a "Move #" heading with the move numbers 1 to 2^n − 1
+down the left, and two columns on the right, "Row ID" and a status
+column that reads "reference", "retired" or nothing.
+
+**Row IDs and status, as the workbook has them.** A row gets a letter
+when it is first written, and keeps it when it is copied into a larger
+game: `A` for one disc; `B A C` for two; `D B E A F C G` for three;
+`H D I B J E K A L F M C N G O` for four. In a block of two or more
+discs, counting moves from 1, the even rows are the smaller game's
+rows; move 2, 6, 10 and 14 are "reference" and move 4, 8 and 12 are
+"retired"; the odd rows have no status. The one-disc block has none.
+
+**Colours, as the workbook has them.** Row `A` is red and bold wherever
+it appears, and no other row is. In a block of two or more discs: both
+cells of a reference row are light blue; in the row above it From is
+light blue and To is yellow; in the row below it From is yellow and To
+is light blue; a retired row is grey.
+
+**The steps.** Each is one press of Next, has its own line of narration,
+and happens in all six games at once.
+
+- *Goals.* Type the "Start Peg" and "End Peg" headings and the pegs.
+- *One disc.* Say that the one-disc game is the trivial one. Lay out its
+  block, type the six moves, which are the six goals above them, and
+  make them red and bold. Row ID `A`.
+- *Each larger game, n + 1 discs from n, for n = 1, 2, 3,* in this
+  order:
+  1. Say that this game is made from the one above it and that it takes
+     exactly 2^(n+1) − 1 moves; lay out its block with headings, move
+     numbers and no moves.
+  2. Copy the rows of the n-disc game, in order, to the even-numbered
+     moves, each with its Row ID, and row `A` still red and bold. For
+     two discs that is one row, to move 2.
+  3. Three and four discs only: mark the rows at moves 4, 8 and 12
+     "retired" and colour them grey. They make no more rows.
+  4. Mark the other even rows "reference": the odd rows are made from
+     them.
+  5. Copy each reference row's From up into the row above it (move 2 to
+     move 1, move 6 to move 5, and so on).
+  6. Copy each reference row's To down into the row below it (move 2 to
+     move 3, move 6 to move 7, and so on).
+  7. Colour the reference rows and the cells just copied light blue.
+  8. Fill the two empty cells around each reference row, the To above
+     it and the From below it, with the peg that is neither its From
+     nor its To; colour them yellow, and give the new rows the next
+     letters, top to bottom.
+
+1. Register.
+2. Write `src/steps.js`, the script of that animation, importing
+   `worksheet` from `./hanoi.js` and nothing else. Every peg it shows is
+   read from `worksheet`'s columns: it decides which cell is shown when,
+   and its Row IDs and statuses are row arithmetic, so it adds no Hanoi
+   logic. It exports `goals`, the six goals in the workbook's order
+   (`src/tables.js` then imports that list instead of holding its own);
+   `script()`, the ordered steps above, each with its `narration` and
+   the cell changes it makes, a copied value naming the cell it is
+   copied from; and `sheetAt(k)`, the whole sheet after the first `k`
+   steps, which is how Back and Reset are drawn. Write
+   `src/steps.test.js`: after the last step the four blocks' moves
+   equal `src/workbook.fixture.json` for all six goals, and the Row
+   IDs, statuses and colours are exactly those stated above; the
+   one-disc moves equal the goals block; the steps for each game come
+   in the order above, with no retire step for two discs; every copied
+   value equals the cell it names at that moment, and the copy of the
+   smaller game puts its row `i` at move `2i`; no step changes a peg
+   already written; every step has narration; and `src/steps.js`
+   imports only `./hanoi.js`.
+3. Rewrite `page/index.html` around that script. The main part is the
+   sheet drawn as a generic spreadsheet (column letters, row numbers,
+   gridlines, a selection box; no product's name or branding), with
+   Play, Back, Next and Reset, a step counter and the narration. Within
+   a step the changes are shown one after another, the selection box
+   moving cell to cell, typed values appearing as typed and copied
+   values travelling from the cell they come from; Back, Next and Reset
+   land on `sheetAt` exactly. The sheet keeps the block being built in
+   view, and scrolls sideways inside its own box on a narrow screen. It
+   has no disc or goal setting: it is always the six games, one to four
+   discs. Below it, closed until the reader opens it, is "Play a game
+   on the pegs": a goal and one to six discs, the pegs, the game's move
+   list with the current move marked, its own Play, Back, Next and
+   Reset, and the "Show recursion" overlay with its brackets, stack
+   strip and caption as session 10 built them, beside that move list.
+   The pegs still come from `play`'s `pegs`, and the page still adds no
+   Hanoi logic; it imports `../src/hanoi.js` and `../src/steps.js`.
+4. In `src/site.js`, `assemble` now writes three files:
+   `<outDir>/index.html`, with the specifiers `"../src/hanoi.js"` and
+   `"../src/steps.js"` changed to `"./src/hanoi.js"` and
+   `"./src/steps.js"` and not another byte different, and byte-for-byte
+   copies of `src/hanoi.js` and `src/steps.js`. It throws unless each
+   specifier is in the page exactly once. Update `src/site.test.js` to
+   match: those three files and nothing else, and every relative
+   `import` in the assembled page and in the copied modules resolves
+   inside the folder. In `README.md` section 4, replace the paragraph
+   that begins "To watch it happen" with one that says what the page
+   now shows: the move table built step by step for all six games, one
+   to four discs, each game from the one before it, and below it any
+   game played on the pegs. The link and the generated table regions
+   stay as they are.
+
+The author's, not a step: the tag 1.2.0 (a feature added, the rule
+unchanged), which publishes the page.
