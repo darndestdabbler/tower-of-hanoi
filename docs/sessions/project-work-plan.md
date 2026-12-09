@@ -16,7 +16,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 2 | Challenge the plan, then break it into numbered sessions | no | 2026-12-08 |
 | 3 | The skeleton | no | 2026-12-08 |
 | 4 | The rule, the referee and the workbook | no | 2026-12-08 |
-| 5 | The tables and the README's first sections | — | not declared |
+| 5 | The tables and the README's first sections | no | 2026-12-08 |
 | 6 | Play it, why it works, what it is | — | not declared |
 | 7 | How it was found | — | not declared |
 | 8 | Handoff to the blog | — | not declared |
@@ -46,3 +46,9 @@ Lay down the skeleton of the rule module: write package.json (private ES module,
 **Releasable: no.**
 
 Write the rule, the referee and the workbook fixture in src/hanoi.js and its tests: implement iterate, worksheet and solve with the Each iteration and The new smallest disc tests (positions counted from 0); implement recursive and play (returning legal, finishedOn, failedAt, reason and pegs, as the plan's Contract says) with the Legal and complete, Same as recursion and The referee catches cheating tests; and transcribe the Patterns sheet of D:\TowerOfHanoi.xlsx (six goals, one to four discs, each a list of [from, to] pairs) into src/workbook.fixture.json, reading the workbook in place and committing no copy of it, with The workbook fixture test requiring solve to equal it exactly.
+
+### Session 5 — The tables and the README's first sections
+
+**Releasable: no.**
+
+Write src/tables.js, a formatter with no Hanoi logic of its own, that builds two markdown tables from src/hanoi.js: the worked columns for one goal at one, two and three discs with the rows just written marked (README section 2), and the six goals side by side at one to four discs (section 3). Run as `node src/tables.js`, it rewrites only the regions of README.md between its marker comments. Write src/tables.test.js with a test of each generator's output for one goal and one disc count, then write README.md sections 1, 2, 3 and 5 from the solution plan's *The README, section by section* (rows counted from 1), with the marker comments, fill the tables by running the generator, and add *The README cannot drift* to src/tables.test.js.
