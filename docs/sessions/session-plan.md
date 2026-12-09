@@ -1,0 +1,280 @@
+# Session plan
+
+> **Purpose:** the numbered sessions this repository runs, in order. The
+> first two set the project up; everything after them is the work.
+> **Workflow:** Full
+
+---
+
+## Sessions
+
+### Session 1: Author or import the solution plan
+
+1. Register.
+2. The brief is the prompt this session was started with, or
+   `docs/planning/brief.md`: what the solution is — its purpose, who uses
+   it, what it must do and what is out of scope, what success looks like,
+   and whether a plan or notes already exist. With neither, ask the person
+   who started the session for it and write their answer to that path
+   before any work. The plan's substance is theirs: do not search
+   neighbouring directories for one, and do not draft one from the folder
+   name. Before any module is proposed, ask them how production is split:
+   what runs separately in production, and which part may talk to the
+   database? Offer the default -- an application tier that calls an API
+   tier, and only the API tier talks to the database. Then create — or
+   import — `docs/planning/solution-plan.md`: the
+   objective a reader can act on; the *Production split* they answered;
+   the *Handoff artifacts*, what each separately running part is handed
+   over as, with the standard command for its form -- for .NET an IIS site
+   package (`dotnet publish`) or a Windows Service (a Worker Service
+   published for a service host), for Java a runnable jar or a war (`mvn
+   package` writing into `{output}`, which `packaging.pack` requires --
+   say through a property the POM's jar or war plugin takes as its
+   output directory, `-Dhandoff.dir={output}`) or an image (Spring
+   Boot's `build-image`), for the database a
+   SQL migration script (`dotnet ef migrations script --idempotent`); the
+   real form is produced later, and a tutorial produces the easiest one to
+   test; the modules, with what each is
+   responsible for, the contract each exposes (what must be true going
+   in, what is guaranteed coming out, how it fails), the dependency
+   direction, the reason for each cut and the cuts deferred — one module
+   is a fine answer, and most small solutions are one; and the phases or
+   feature areas with their key deliverables, each scoped to a handful of
+   focused AI sessions. A repository that already has
+   `docs/planning/project-plan.md` amends that file instead.
+3. Where the plan has several modules, say in it how each is a project:
+   a `.csproj` listed in the root solution file for .NET, or a Maven module
+   listed in the parent `pom.xml`, each reaching a sibling by project
+   reference -- a `<ProjectReference>`, or a dependency at
+   `${project.version}`. The first numbered session, the skeleton, writes
+   the projects.
+
+The framework then verifies the work cross-provider, runs the suites as
+the run of record and closes the session. These are the framework's,
+not steps to plan.
+
+This session writes the plan and nothing else: it creates, edits or
+deletes no code, project, build file, test, `dabbler.yaml` suite or
+packaging.
+
+**Creates:** `docs/planning/solution-plan.md`. A later revision is just
+another plan session that amends the same file.
+
+### Session 2: Challenge the plan, then break it into numbered sessions
+
+1. Register.
+2. Read `docs/planning/solution-plan.md` (or `docs/planning/project-plan.md`
+   where that is the file this repository keeps its plan in) and challenge
+   its cuts: for each
+   module, whether it should exist, whether its contract is a promise
+   something can prove, and whether the dependency direction hides the
+   decisions most likely to change; decide each deferred cut or say why it
+   stays deferred. Record the answers in the plan's rationale.
+3. Break the plan into numbered sessions appended to this file. Each
+   session is a focused unit of
+   work one AI coding session can complete: one
+   `### Session <N>: <title>` heading, and its steps as a top-level
+   ordered list. Step 1 registers the session and the rest are the
+   work: cross-provider verification, the run of record and the close
+   are the framework's, never steps to plan. Never
+   write a step that says "run the tests" without saying which run it
+   means. Order sessions so earlier ones unblock later ones — a module
+   before the modules that depend on it — and keep at most ~3 work steps
+   per session.
+
+   The first numbered session is the skeleton. For .NET it writes the
+   solution file and every project the plan names, with their
+   references; for Maven or Gradle, the parent build and every module.
+   Either way it declares the test suite in `dabbler.yaml` under
+   `testing.suites`, even before any tests exist, with `expensive: true`
+   where its run is the run of record and a hang limit in its command --
+   `dotnet test --blame-hang-timeout 5m`, or Surefire's
+   `forkedProcessTimeoutInSeconds` -- so every later run inherits it,
+   and adds the architecture test the plan requires -- where only the
+   API tier may reach the database, that rule. Later sessions fill the
+   modules in and never re-create what the skeleton made.
+
+   Packaging and releases are sessions of their own. Where the plan
+   names *Handoff artifacts*, plan one packaging session -- early, with
+   project files only, or later -- that writes the `packaging:` block in
+   `dabbler.yaml` and does nothing else; its check is `dabbler packaging
+   --rehearse`, which runs the pack and pushes nothing. A release is a
+   session with no steps, headed `### Session <N>: Release <version> (release:
+   <version>)`; propose its version -- patch, minor or major by what the
+   sessions it releases change -- for the person to approve with the plan.
+
+The framework then verifies the work cross-provider, runs the suites as
+the run of record and closes the session. These are the framework's,
+not steps to plan.
+
+This session writes the plan and nothing else: it creates, edits or
+deletes no code, project, build file, test, `dabbler.yaml` suite or
+packaging.
+
+**Creates:** the numbered session list the rest of this repository runs,
+starting with the skeleton session.
+
+> Do NOT hand-author `sessions.json`. The first `session start`
+> bootstraps it from this plan — state files are the writers' job.
+
+### Session 3: The skeleton
+
+1. Register.
+2. Write `package.json` (`"name": "tower-of-hanoi"`, `"private": true`,
+   `"type": "module"`, `"license": "MIT"`, `"engines": {"node": ">=20"}`,
+   `"scripts": {"test": "node --test"}`, no dependencies) and `LICENSE`
+   (the MIT text, with the copyright holder the author names, or his git
+   name if he names none, and the year 2026).
+3. Write `src/hanoi.js` with the five exports of the solution plan's
+   *Modules* (`iterate`, `worksheet`, `solve`, `recursive`, `play`): the
+   argument checks written in full, each throwing the plan's
+   `RangeError`, and each body otherwise throwing `Error("not yet")`.
+   Write `src/hanoi.test.js` with the *Refusals* tests and *The rule
+   stands alone* (the source of `src/hanoi.js` has no `import`). Nothing
+   else in it yet.
+4. Declare the suite in `dabbler.yaml` under `testing.suites`: name
+   `node`, command `node --test --test-timeout=300000`, `expensive:
+   true`, `covers: ["src"]`, `test_roots: [src]`, `test_glob:
+   "*.test.js"`. Replace the comment that says no suite is declared;
+   touch nothing else in the file.
+
+### Session 4: The rule, the referee and the workbook
+
+1. Register.
+2. Implement `iterate`, `worksheet` and `solve` in `src/hanoi.js`, and
+   add to `src/hanoi.test.js` the plan's *Each iteration* and *The new
+   smallest disc* tests (positions counted from 0, as the code counts).
+3. Implement `recursive` and `play` (with `pegs`, as the plan's
+   *Contract* now says), and add *Legal and complete*, *Same as
+   recursion* and *The referee catches cheating* to `src/hanoi.test.js`.
+4. Transcribe the *Patterns* sheet of `D:\TowerOfHanoi.xlsx` into
+   `src/workbook.fixture.json` (six goals, one to four discs, each a
+   list of `[from, to]` pairs), reading the workbook in place and
+   committing no copy of it, and add *The workbook fixture* test to
+   `src/hanoi.test.js`: `solve` equals the fixture exactly.
+
+### Session 5: The tables and the README's first sections
+
+1. Register.
+2. Write `src/tables.js`, which formats and holds no Hanoi logic: the
+   worked columns for one goal at one, two and three discs with the rows
+   just written marked (README section 2), and the six goals side by
+   side at one to three discs, four if it fits (section 3). Run as
+   `node src/tables.js`, it rewrites the regions of `README.md` between
+   its marker comments and nothing else. Write `src/tables.test.js`
+   with tests of each generator's output for one goal and one disc
+   count.
+3. Write `README.md` sections 1, 2, 3 and 5 from the plan's *The README,
+   section by section* (rows counted from 1, as a reader counts), with
+   the marker comments, fill the tables by running `node src/tables.js`,
+   and add *The README cannot drift* to `src/tables.test.js`.
+
+### Session 6: Play it, why it works, what it is
+
+1. Register.
+2. Add README section 4: the three-disc column played on the pegs, what
+   each peg holds after each move, generated by `src/tables.js` from
+   `play`'s `pegs` into its own marker region, with its generator test
+   in `src/tables.test.js`; the drift test covers the new region.
+3. Write README sections 6 and 7. Every sentence is on the brief's
+   *Claims* safe list. Each item of its *To verify or drop* list is
+   dropped, or kept with one cited source in the README; minimality is
+   stated as the standard separate argument, and section 7's "odd rows"
+   counts from 1.
+
+### Session 7: How it was found
+
+1. Register.
+2. Ask the author for his paragraph on how the rule was found, and
+   write it as README section 8 in his words, editing only for
+   punctuation he agrees to. Without his words the step is reported
+   blocked; the README is not finished with a paragraph he did not
+   write.
+
+### Session 8: Handoff to the blog
+
+1. Register.
+2. Read `README.md` end to end against the brief's *What success looks
+   like*, fixing what is wrong in `README.md`: every relative link
+   resolves to a tracked file, sections 1 to 8 are all there, and no
+   sentence claims more than the brief's safe list. In section 2, "Work
+   it through", correct the sentence that says the even rows are "the
+   reference rows of the column before": they are every row of the
+   column before (in the three-disc column, rows 2, 4 and 6 are the
+   whole two-disc column, the retired `1, 0` included), as section 7
+   says. The author then
+   makes the repository public and tags 1.0.0; those are his, not steps.
+
+### Session 9: The interactive page
+
+1. Register.
+2. Write `page/index.html`: Animation 1, the worksheet, with play, back,
+   next and reset and a line of narration for each step, for one to six
+   discs and any goal. Its script is an ES module importing
+   `../src/hanoi.js`; the pegs it draws at step `k` come from `play`'s
+   `pegs`, and it adds no Hanoi logic. Start from the author's existing
+   page if he supplies it. Browsers refuse module imports over
+   `file://`, so the page is opened from Pages or any static server.
+3. Link README section 4 to the page's GitHub Pages address, and say in
+   section 5 how to open the page locally over a static server. The
+   author then turns on Pages from the branch root and tags 1.1.0.
+
+### Session 10: Recursion on the worksheet (only if the author asks)
+
+1. Register.
+2. Ask the author whether he wants Animation 2 and, if so, which of the
+   advisors' forms in `preliminary-plan.md` (Sol's nested blocks on the
+   finished worksheet, or Argon's recursion building the same worksheet
+   beside its three lines of code). Add it to `page/index.html`, built
+   from `recursive` and `play`, adding no Hanoi logic. If he does not
+   want it, report the step blocked so the person cancels the session.
+
+### Session 11: How it was found, tightened
+
+1. Register.
+2. In `README.md`, replace the body of section 8, "How it was found",
+   with the six paragraphs under *The approved text*, below, word for
+   word, wrapped at the README's line width. The heading stays, and
+   nothing outside the section changes. The author approved this text
+   in a consult on 2026-12-09; it replaces his first account, which
+   session 7 wrote. Change no word of it: a wording doubt is reported
+   in the step's notes, not fixed.
+
+**The approved text.**
+
+> I could never really understand the recursive rule, and that
+> frustrated me. So I set out to document the puzzle systematically
+> instead, in Excel.
+>
+> I began by writing down every possible move among three pegs. There
+> are six. Then I noticed that those six moves are also the six
+> solutions to the trivial one-disc game, one for each choice of start
+> and end peg. So I did the same for two discs: all six games, side by
+> side.
+>
+> The first pattern I saw was that the middle row of every two-disc
+> solution was the one-disc solution. *Huh, I wonder if that holds for
+> three discs.* I wrote the three-disc games underneath, and it did. But
+> there was more: the whole two-disc solution was sitting inside the
+> three-disc one, its rows 1, 2 and 3 at rows 2, 4 and 6.
+>
+> Was anything else lurking? It took me a while to see that the first
+> two moves of a two-disc solution always leave from the same peg. Once
+> I saw that, I saw almost at once that the last two always arrive at
+> the same peg. I color-coded the matching pegs, and found that the
+> first three moves of every three-disc game take the same coloring, and
+> so do the last three.
+>
+> Four discs showed me one more thing. The middle row of a three-move
+> group can be color-coded only the first time it appears; in every
+> larger game it just comes along for the ride. I colored those rows
+> grey and called them *retired*. The rows still carrying color I called
+> *reference* rows. Together they make up the even-numbered moves of
+> each game.
+>
+> With one to four discs in front of me, I wrote down steps for deriving
+> the solution for n + 1 discs from the solution for n. I thought it was
+> pretty cool. But I was no longer teaching programming, and I doubted
+> students would care that I had found a pattern, so I set it aside.
+> Later, after several months of programming with AI, I remembered the
+> worksheet and asked AI to help me interpret what I had done.
