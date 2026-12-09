@@ -1,0 +1,54 @@
+# Project work plan — sessions
+
+**Written by `dabbler` as a fold of `activity-log.json`.**
+Hand edits are overwritten by the next append. The record is the log;
+this page is one view of it.
+
+---
+
+## Sessions
+
+The numbered sessions are declared from `session-plan.md`; each one's task is what its own plan step declared.
+
+| # | Session | Releasable | Declared |
+| ---: | --- | --- | --- |
+| 1 | Author or import the solution plan | no | 2026-12-08 |
+| 2 | Challenge the plan, then break it into numbered sessions | no | 2026-12-08 |
+| 3 | The skeleton | no | 2026-12-08 |
+| 4 | The rule, the referee and the workbook | no | 2026-12-08 |
+| 5 | The tables and the README's first sections | no | 2026-12-08 |
+| 6 | Play it, why it works, what it is | — | not declared |
+| 7 | How it was found | — | not declared |
+| 8 | Handoff to the blog | — | not declared |
+| 9 | The interactive page | — | not declared |
+| 10 | Recursion on the worksheet (only if the author asks) | — | not declared |
+
+### Session 1 — Author or import the solution plan
+
+**Releasable: no.**
+
+Write the solution plan for the Tower of Hanoi worksheet repository from the author's brief and his answers given in this session: static files only and no database (the README rendered by GitHub, and later one interactive page served by GitHub Pages); the rule, a referee and the recursive comparison in JavaScript tested with node:test and no dependencies; the author's workbook (D:\TowerOfHanoi.xlsx, Patterns sheet, six goals for one to four discs) transcribed as a private test fixture and not published; his C# solution read as reference only; pegs 0, 1, 2 with 'meiosis' as a one-line aside; mathematics limited to README section 7; MIT licence. First the brief is amended with those answers, then docs/planning/solution-plan.md is written with the objective, the production split, the handoff artifacts, one module with its contract, the README outline, the tests and the phases. No code, project, build file, test, dabbler.yaml suite or packaging is touched.
+
+### Session 2 — Challenge the plan, then break it into numbered sessions
+
+**Releasable: no.**
+
+Challenge the solution plan for the Tower of Hanoi worksheet and break it into numbered sessions. First, docs/planning/solution-plan.md gains a Rationale section that tests its cuts: whether the one module (src/hanoi.js) and the README table generator (src/tables.js) should each exist, whether each export's contract is a promise a test can prove, whether the dependency direction (page and tables depend on the rule, the rule on nothing) hides the decisions most likely to change, a decision on each deferred cut (a page module; four or more pegs), and a confirmation or change of the proposed release (1.0.0, with no packaging block and no release session, because nothing is packed or pushed). Then docs/sessions/session-plan.md gains the numbered sessions from 3 on, each with step 1 Register and at most about three work steps, ordered so the skeleton (package.json, LICENSE, the stubbed src/hanoi.js and its test file, and the node --test suite declared in dabbler.yaml) comes first, the rule and the workbook fixture next, then the README, the interactive page and the handoff. No code, project, build file, test, dabbler.yaml suite or packaging is touched.
+
+### Session 3 — The skeleton
+
+**Releasable: no.**
+
+Lay down the skeleton of the rule module: write package.json (private ES module, MIT, Node 20 or later, `node --test` as its test script, no dependencies) and the MIT LICENSE in the author's git name, darndestdabbler, for 2026; write src/hanoi.js with its five exports (iterate, worksheet, solve, recursive, play) whose argument checks are written in full and throw the plan's RangeError, each body otherwise throwing Error("not yet"), and src/hanoi.test.js with the Refusals tests and the test that src/hanoi.js imports nothing; and declare the `node` suite in dabbler.yaml under testing.suites, replacing the comment that says no suite is declared.
+
+### Session 4 — The rule, the referee and the workbook
+
+**Releasable: no.**
+
+Write the rule, the referee and the workbook fixture in src/hanoi.js and its tests: implement iterate, worksheet and solve with the Each iteration and The new smallest disc tests (positions counted from 0); implement recursive and play (returning legal, finishedOn, failedAt, reason and pegs, as the plan's Contract says) with the Legal and complete, Same as recursion and The referee catches cheating tests; and transcribe the Patterns sheet of D:\TowerOfHanoi.xlsx (six goals, one to four discs, each a list of [from, to] pairs) into src/workbook.fixture.json, reading the workbook in place and committing no copy of it, with The workbook fixture test requiring solve to equal it exactly.
+
+### Session 5 — The tables and the README's first sections
+
+**Releasable: no.**
+
+Write src/tables.js, a formatter with no Hanoi logic of its own, that builds two markdown tables from src/hanoi.js: the worked columns for one goal at one, two and three discs with the rows just written marked (README section 2), and the six goals side by side at one to four discs (section 3). Run as `node src/tables.js`, it rewrites only the regions of README.md between its marker comments. Write src/tables.test.js with a test of each generator's output for one goal and one disc count, then write README.md sections 1, 2, 3 and 5 from the solution plan's *The README, section by section* (rows counted from 1), with the marker comments, fill the tables by running the generator, and add *The README cannot drift* to src/tables.test.js.
