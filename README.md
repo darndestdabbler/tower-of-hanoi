@@ -138,6 +138,13 @@ disc on a smaller one, and after the seventh the whole tower is on peg 0.
 
 <!-- /tables:play -->
 
+To watch it happen, open the
+[interactive page](https://darndestdabbler.github.io/tower-of-hanoi/page/).
+Pick one to six discs and any goal, and step through it with play, back,
+next and reset: first the worksheet is built one iteration at a time,
+then its last column is played on the pegs, one move per step, with a
+line saying what each step does.
+
 ## Run it
 
 The rule is `src/hanoi.js`, a JavaScript module with no dependencies. It
@@ -163,6 +170,16 @@ console.log(solve(1, 0, 3)); // from peg 1 to peg 0, three discs
 
 `solve(from, to, discs)` takes up to 20 discs. The tables in this README
 are generated from the same module by `node src/tables.js`.
+
+The interactive page is `page/index.html`, and it imports the same
+module. Browsers refuse module imports from a page opened as a file
+(`file://`), so serve the repository root with any static server and open
+`/page/` there. With Python, for example, run this from the repository
+root and open <http://localhost:8000/page/>:
+
+```
+python -m http.server
+```
 
 ## Why it works
 

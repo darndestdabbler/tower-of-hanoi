@@ -20,7 +20,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 6 | Play it, why it works, what it is | no | 2026-12-09 |
 | 7 | How it was found | no | 2026-12-09 |
 | 8 | Handoff to the blog | no | 2026-12-09 |
-| 9 | The interactive page | — | not declared |
+| 9 | The interactive page | no | 2026-12-09 |
 | 10 | Recursion on the worksheet (only if the author asks) | — | not declared |
 
 ### Session 1 — Author or import the solution plan
@@ -74,3 +74,9 @@ Read README.md end to end against the brief's 'What success looks like' and corr
 **Amended after acceptance:**
 
 - 2026-12-09 — step 'readme-handoff': its checks: The phrase check matched raw text, but the README wraps the corrected phrase across a line break; the check now collapses whitespace before matching. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 9 — The interactive page
+
+**Releasable: no.**
+
+Add the interactive page: page/index.html plays Animation 1, the worksheet, for one to six discs and any of the six goals, with play, back, next and reset controls and one line of narration per step. The steps first build the worksheet column by column (the seed row, then each iteration, new rows in bold, laid out as the README lays them out), then play the finished column on three drawn pegs one move at a time. Its inline script is an ES module importing worksheet and play from ../src/hanoi.js; the pegs drawn after move k are play(moves.slice(0, k), discs, from).pegs, and the page adds no Hanoi logic of its own. No author's existing page was supplied, so it is written fresh. Then README section 4 (Play it) links to the page's GitHub Pages address and section 5 (Run it) says how to open it locally over a static server, since browsers refuse module imports over file://.
