@@ -138,12 +138,13 @@ disc on a smaller one, and after the seventh the whole tower is on peg 0.
 
 <!-- /tables:play -->
 
-To watch it happen, open the
+To watch the move table being built, open the
 [interactive page](https://towerofhanoi.darndestdabbler.org/).
-Pick one to six discs and any goal, and step through it with play, back,
-next and reset: first the worksheet is built one iteration at a time,
-then its last column is played on the pegs, one move per step, with a
-line saying what each step does.
+It builds the table step by step for all six games side by side, one to
+four discs, each game made from the one before it, one copied value at a
+time, with a line saying what each step does; play, back, next and reset
+move through it. Below it, play any game on the pegs: pick a goal and one
+to six discs, and step through the moves one at a time.
 
 ## Run it
 

@@ -5,9 +5,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { worksheet, solve, play } from "./hanoi.js";
-
-// The six goals in the order of the author's workbook.
-export const goals = [[1, 0], [1, 2], [0, 2], [0, 1], [2, 1], [2, 0]];
+import { goals } from "./steps.js";
 
 const cell = ([from, to]) => `${from}, ${to}`;
 const discWord = (n) => (n === 1 ? "1 disc" : `${n} discs`);
