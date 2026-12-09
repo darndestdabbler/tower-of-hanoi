@@ -1,10 +1,11 @@
 # Brief: the Tower of Hanoi worksheet
 
 > Written on 2026-12-08 in a consult of the `darndestdabbler-blog`
-> repository, at the author's request, from that repository's records. It
-> is preliminary: session 1 puts it to the author and amends it with his
-> answers. Where it quotes or closely paraphrases him it says so;
-> everything else is a proposal for him to accept or change.
+> repository, at the author's request, from that repository's records.
+> Session 1 put it to the author on 2026-12-08, and his answers are
+> recorded in *Answers from the author*, at the end; where they differ
+> from anything above them, the answers hold. Where the brief quotes or
+> closely paraphrases him it says so.
 
 ## What this is
 
@@ -93,10 +94,16 @@ method "meiosis", because rows divide.
 
 ## What already exists
 
-- **The author's workbook** of laid-out solutions: the six goals as
-  tables of `from, to` moves for one to four discs. It is the primary
-  source and is not in any repository yet. The author supplies it, and
-  the generated tables are checked against it.
+- **The author's workbook** of laid-out solutions, `D:\TowerOfHanoi.xlsx`.
+  Its *Patterns* sheet holds the six goals as tables of `from, to` moves
+  for one to four discs, with the rule written out beside them. It is the
+  primary source. Its tables are transcribed into a test fixture; the
+  spreadsheet itself is not published. In session 1 its tables matched the
+  recursive solution for all six goals and one to four discs.
+- **The author's C# solution**, `D:\Projects\DarndestDabbler.TowerOfHanoi`:
+  the worksheet rule as a linked list that splits odd-numbered ("active")
+  rows and retires them as even ones, plus a plain recursive solver. It is
+  a reference for the JavaScript and is not copied here.
 - **The author's tutoring transcript** on the puzzle, also his to supply.
   It raises the objection the worksheet answers: the recursive solution
   seems to break the one-disc rule until it reaches a single disc.
@@ -104,7 +111,8 @@ method "meiosis", because rows divide.
   a single HTML and JavaScript page with step-by-step animation,
   narration and play, back, next and reset controls. Animation 1, the
   worksheet, the author was happy with. Animation 2, recursion, he found
-  unintuitive. Where that page is now is a question for him.
+  unintuitive. The page belongs in this repository, in a later phase (see
+  *Answers from the author*).
 - **Two advisors' consults**, summarised in `preliminary-plan.md`. Their
   records are kept in the blog's private repository, under
   `docs/planning/consults/`, in the files whose names begin `hanoi`, and
@@ -147,3 +155,28 @@ To verify or drop before anything is published:
 Not to be said, in Astra's words: "This is a universal efficient
 replacement for recursion, or a principle peculiar to two recursive
 calls."
+
+## Answers from the author
+
+Given in session 1, on 2026-12-08, to the questions at the end of
+`preliminary-plan.md` and the session's question about production.
+
+- **Production split.** Static files only, and no database. GitHub
+  renders the README; the interactive page, when it comes, is one static
+  page served by GitHub Pages. Nothing runs on a server.
+- **The interactive page.** In this repository, in a later phase, after
+  the rule and the README. It starts from Animation 1, the worksheet.
+- **Language.** JavaScript for the rule, the referee and the recursive
+  comparison, tested with Node's own runner (`node:test`) and no
+  dependencies, so the page and the tests share one function.
+- **The workbook.** Supplied as `D:\TowerOfHanoi.xlsx`. Its *Patterns*
+  sheet is transcribed into a test fixture the code must match, for one
+  to four discs and all six goals. The spreadsheet is not published.
+- **The C# solution.** `D:\Projects\DarndestDabbler.TowerOfHanoi` is a
+  reference only, read when the JavaScript is written, and not copied
+  into this repository.
+- **Notation.** Pegs 0, 1 and 2, and moves written `1, 0`, as in the
+  workbook. A pass is an **iteration**. "Meiosis" appears once, as an
+  aside naming the author's private nickname.
+- **Mathematics.** README section 7 only. No separate page under `docs/`.
+- **Licence.** MIT, for the code and the text.
