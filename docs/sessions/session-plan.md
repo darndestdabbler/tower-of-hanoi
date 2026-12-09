@@ -453,3 +453,74 @@ and happens in all six games at once.
 
 The author's, not a step: the tag 1.2.0 (a feature added, the rule
 unchanged), which publishes the page.
+
+### Session 14: The author's C# implementation
+
+The author asked for this on 2026-12-09, before tagging 1.2.0. The
+author's .NET solution at `D:\Projects\DarndestDabbler.TowerOfHanoi`,
+which is not in any repository, implements the rule as it was first
+written in code: a
+linked list grown from one seed move, each move carrying a `Number`.
+At each level every `Number` doubles, which retires it, and each move
+whose `Number` was odd gains a move to the spare peg before it and a
+move from the spare peg after it, so `Number` is always the move's
+place in the list. That is the worksheet: odd numbers are the reference
+rows, even ones retired. Checked before this plan, its moves equal
+`src/workbook.fixture.json` for all six goals and one to four discs,
+with pegs `A`, `B`, `C` read as 0, 1, 2. The solution has no README.
+
+The author decided, on 2026-12-09: bring in the `PatternDriven` project
+and its tests only, not `RecursiveDelegation` (the textbook solver,
+which this repository already has as `recursive` in `src/hanoi.js`);
+retarget both projects from `net9.0`, out of support since November
+2026 and not installed here, to `net10.0`; fix the reset bug below; and
+test the C# against the same workbook fixture as the JavaScript.
+
+The bug: `Solve(n)` with fewer discs than the last call resets from
+`moves.Head`, the first move, instead of the goal. For an even number
+of discs the first move goes to the spare peg, so
+`new TowerOfHanoi(Peg.A, Peg.C)`, `Solve(4)`, then `Solve(2)` gives
+A→C, A→B, C→B, the two-disc solution from A to B.
+
+1. Register.
+2. Copy the two projects into `dotnet/`, byte for byte except as this
+   step says, leaving out `bin`, `obj` and `.vs`:
+   `dotnet/DarndestDabbler.TowerOfHanoi.PatternDriven/` (the `.csproj`,
+   `LinkedList.cs`, `LinkedListNode.cs`, `Move.cs`, `Peg.cs`,
+   `Program.cs`, `TowerOfHanoi.cs`) and
+   `dotnet/DarndestDabbler.TowerOfHanoi.PatternDriven.Tests/` (the
+   `.csproj`, and `UnitTest1.cs` renamed `TowerOfHanoiTests.cs`, the
+   name of the class it holds and of the file it tests). Change each
+   `.csproj`'s `TargetFramework` to `net10.0` and nothing else in it.
+   Write `DarndestDabbler.TowerOfHanoi.sln` at the repository root
+   listing those two projects and no other. Add `bin/`, `obj/` and
+   `.vs/` to `.gitignore`. In `dabbler.yaml`, add a test suite `dotnet`
+   beside `node`: `dotnet test DarndestDabbler.TowerOfHanoi.sln`,
+   covering `dotnet`, its tests `*Tests.cs` under `dotnet`.
+3. Fix the reset bug in `TowerOfHanoi.cs`: the constructor keeps the
+   start and end pegs, and `Solve` resets from them. In
+   `TowerOfHanoiTests.cs`, add a test that `Solve(4)` then `Solve(2)`
+   gives A→B, A→C, B→C, and a test that for all six goals and one to
+   four discs `Solve` gives the moves in `src/workbook.fixture.json`,
+   with `A`, `B`, `C` as 0, 1, 2. The test project links the fixture
+   from `../../src/workbook.fixture.json` and copies it to its output;
+   there is one fixture, not a copy.
+4. Write `dotnet/README.md`: what the solution is (the author's rule
+   in C#, the way it was first coded); how it is the worksheet (the
+   seed move, `Number` doubling to retire a row, each odd move growing
+   a move to the spare peg before it and one from it after it, so
+   `Number` is the move number and odd numbers are the reference
+   rows); the pegs `A`, `B`, `C` as this repository's 0, 1, 2; that
+   its tests check the same workbook fixture as `src/hanoi.test.js`;
+   and how to run it: the .NET 10 SDK, `dotnet test` from the
+   repository root, `dotnet run --project
+   dotnet/DarndestDabbler.TowerOfHanoi.PatternDriven`.
+5. In `README.md` section 5, "Run it", add a paragraph after the
+   interactive page's: the rule is also in C#, as the author first
+   coded it, in [`dotnet/`](dotnet/), with a sentence on how it builds
+   the list and a link to its README. Nothing else in the README
+   changes; the generated table regions stay as they are.
+
+The author's, not a step: the tag 1.2.0 (session 13's page and this
+session's C#, features added, the rule unchanged), which publishes the
+page.
