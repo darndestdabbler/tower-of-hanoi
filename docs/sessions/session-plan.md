@@ -278,3 +278,58 @@ starting with the skeleton session.
 > students would care that I had found a pattern, so I set it aside.
 > Later, after several months of programming with AI, I remembered the
 > worksheet and asked AI to help me interpret what I had done.
+
+### Session 12: The page at its own address
+
+The interactive page is to open at the root of
+<https://towerofhanoi.darndestdabbler.org/>. Pages was never turned on
+for this repository, so the README's `github.io` link has never
+resolved. This session replaces the solution plan's "published by
+GitHub Pages from the root of the default branch": the site is now a
+small assembled folder that a workflow deploys, as the configurator's
+is. `page/index.html` itself does not change, and it still opens
+locally at `/page/` as README section 5 says.
+
+1. Register.
+2. Write `src/site.js`, the site assembler, with no Hanoi logic and no
+   imports but Node's own. Its one export, `assemble(outDir)`, writes
+   exactly two files: `<outDir>/index.html`, which is `page/index.html`
+   with the one module specifier `"../src/hanoi.js"` changed to
+   `"./src/hanoi.js"` and not another byte different, and
+   `<outDir>/src/hanoi.js`, a byte-for-byte copy of `src/hanoi.js`. It
+   throws if that specifier is not in the page exactly once. Run as
+   `node src/site.js <outDir>` it assembles into that folder, the way
+   `src/tables.js` runs as a script. Write `src/site.test.js`, which
+   assembles into a temporary folder and checks: the folder holds those
+   two files and nothing else (no test, no fixture, no `tables.js`);
+   every relative `import` specifier in the assembled `index.html`
+   resolves to a file inside the folder; `src/hanoi.js` is copied
+   unchanged; and the assembled page differs from `page/index.html`
+   only in that specifier.
+3. Write `.github/workflows/pages.yml`, modelled on
+   `D:\Projects\chromatic-notation-configurator\.github\workflows\pages.yml`:
+   the same name, permissions (`pages: write`, `id-token: write`,
+   `contents: read`), `pages` concurrency group without cancelling, and
+   one `deploy` job on `ubuntu-latest` in the `github-pages`
+   environment whose steps are `actions/checkout@v5`,
+   `actions/configure-pages@v5`, `node src/site.js _site`,
+   `actions/upload-pages-artifact@v4` with `path: _site`, and
+   `actions/deploy-pages@v4`. It runs on `workflow_dispatch` and on a
+   pushed release tag. This repository's tags have no `v` (`1.0.0`),
+   so the tag filter is `"[0-9]+.[0-9]+.[0-9]+"`, not the
+   configurator's `"v*"`. Its opening comment names
+   <https://towerofhanoi.darndestdabbler.org/> and says the workflow
+   runs no tests. It writes no `CNAME` file: a workflow deployment
+   ignores one, and the domain is a repository setting.
+4. In `README.md` section 4, "Play it", change the interactive page's
+   link from `https://darndestdabbler.github.io/tower-of-hanoi/page/`
+   to `https://towerofhanoi.darndestdabbler.org/`. Nothing else in the
+   README changes; the generated table regions stay as they are.
+
+The author's, not steps: the DNS `CNAME` record for `towerofhanoi`
+pointing at `darndestdabbler.github.io`; in the repository's Pages
+settings, the source set to GitHub Actions and the custom domain set to
+`towerofhanoi.darndestdabbler.org`, with HTTPS enforced once the
+certificate is issued; in the `github-pages` environment, a deployment
+tag rule `*.*.*` beside the default branch, without which a deployment
+from a tag is refused; and the tag 1.1.0, which publishes the page.
