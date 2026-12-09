@@ -258,53 +258,38 @@ recursion. Nothing here is said about four or more pegs.
 
 ## How it was found
 
-I was frustrated in not being able to really understand the recursive
-rule. So, I set out to systematically document it. I just happened to
-think — I know, I will write down every possibility for a move involving
-three pegs. I did that in a row in Excel. It turned out that there were 6
-such moves (3!). Then I noticed that those moves also were a solution to a
-trivial game involving just one disc. So, I said, OK, what if I
-systematically document all the possible games (permutations of start and
-end pegs) involving two discs?
+I could never really understand the recursive rule, and that frustrated
+me. So I set out to document the puzzle systematically instead, in Excel.
 
-Once I did that, the first pattern that I saw was that the middle row of
-the two-disc solution was the same as the single-disc solution. I
-thought, *huh, I wonder if that holds up for three-disc games.* So, I
-documented the moves for three-disc games below the two-disc games, and
-saw that the *middle-row hypothesis* held up. But then I saw that the
-first row of the two-disc games was the same as the second row of the
-three-disc games, and the third row of the two-disc games was the same as
-the sixth row of the three-disc games (so, 2n).
+I began by writing down every possible move among three pegs. There are
+six. Then I noticed that those six moves are also the six solutions to the
+trivial one-disc game, one for each choice of start and end peg. So I did
+the same for two discs: all six games, side by side.
 
-Then I wondered if there was anything else systematic lurking behind the
-scenes. It took me a while to see in the two-disc solution that the first
-move's from peg and the second move's from peg were always the same. But
-once I saw that, then I almost immediately saw that the second move's to
-peg was the same as the third move's to peg. I decided to color-code the
-equal from-pegs and to-pegs in the two-disc game. After I did that, I
-noticed that the top (first) three moves in the three-disc games would
-have the same color coding, as would the bottom (last) three moves.
+The first pattern I saw was that the middle row of every two-disc solution
+was the one-disc solution. *Huh, I wonder if that holds for three discs.*
+I wrote the three-disc games underneath, and it did. But there was more:
+the whole two-disc solution was sitting inside the three-disc one, its
+rows 1, 2 and 3 at rows 2, 4 and 6.
 
-Having color-coded the two-disc and three-disc games, I wondered if any
-of this would hold up in a four-disc game. It was at that point that I
-noticed that a middle row in a three-move sequence was color-codeable only
-in its first appearance in a set of games of increasing number of discs.
-After that, the middle row just came along for the ride. So, I ended up
-calling that middle row *retired* and color-coding the whole row grey. To
-distinguish between retired rows and rows that had the from-peg and
-to-peg color coding, I called the latter rows *reference* rows.
-Collectively, the set of reference rows and retired rows made up the
-even-numbered moves in each game.
+Was anything else lurking? It took me a while to see that the first two
+moves of a two-disc solution always leave from the same peg. Once I saw
+that, I saw almost at once that the last two always arrive at the same
+peg. I color-coded the matching pegs, and found that the first three moves
+of every three-disc game take the same coloring, and so do the last three.
 
-Once I had solutions for games from one disc to four discs, I decided to
-write down an algorithm (steps) that enabled a person to derive the
-solution for an n+1-disc game from the solution for an n-disc game. Once I
-had discovered that algorithm, I thought that it was pretty cool, but I
-set it aside because I wasn't teaching programming any more, and,
-besides, I figured that the students might not care that much that I
-discovered a pattern. After I had been programming with AI for several
-months, I happened to remember my work on the Tower of Hanoi, and I
-decided to ask AI for help in interpreting what I did.
+Four discs showed me one more thing. The middle row of a three-move group
+can be color-coded only the first time it appears; in every larger game it
+just comes along for the ride. I colored those rows grey and called them
+*retired*. The rows still carrying color I called *reference* rows.
+Together they make up the even-numbered moves of each game.
+
+With one to four discs in front of me, I wrote down steps for deriving the
+solution for n + 1 discs from the solution for n. I thought it was pretty
+cool. But I was no longer teaching programming, and I doubted students
+would care that I had found a pattern, so I set it aside. Later, after
+several months of programming with AI, I remembered the worksheet and
+asked AI to help me interpret what I had done.
 
 ## Licence
 

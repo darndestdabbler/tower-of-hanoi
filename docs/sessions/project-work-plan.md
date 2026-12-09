@@ -22,7 +22,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 8 | Handoff to the blog | no | 2026-12-09 |
 | 9 | The interactive page | no | 2026-12-09 |
 | 10 | Recursion on the worksheet (only if the author asks) | no | 2026-12-09 |
-| 11 | How it was found, tightened | — | not declared |
+| 11 | How it was found, tightened | no | 2026-12-09 |
 
 ### Session 1 — Author or import the solution plan
 
@@ -87,3 +87,9 @@ Add the interactive page: page/index.html plays Animation 1, the worksheet, for 
 **Releasable: no.**
 
 Add Animation 2, recursion on the worksheet, to page/index.html in Sol's form, as the author chose, and make it a view the reader can switch on and off at any step, not a one-time animation. A 'Show recursion' checkbox beside the disc and goal settings adds an overlay. Once the last column is on screen, nested brackets beside that column outline each recursive call of two or more discs: smaller tower, largest disc, smaller tower. Each bracket is labelled with its disc count and goal. While the moves play, the brackets that contain the current move are highlighted, and a small stack strip lists those calls from the outermost in, each with the part it is in (first smaller tower, largest disc, second smaller tower). Sol's sentence for the page appears as the overlay's caption. Turning the checkbox off removes the overlay and leaves Animation 1 as it was. The overlay is built from recursive (its move list, which equals the last column) and play (which disc each row moves). A call's rows are 2^m - 1 consecutive rows, and its goal is its middle row, so the page uses only row arithmetic and adds no Hanoi logic.
+
+### Session 11 — How it was found, tightened
+
+**Releasable: no.**
+
+Replace the body of section 8 of README.md, "How it was found", with the six paragraphs of text the author approved in a consult on 2026-12-09, word for word and wrapped at the README's line width. The heading stays and nothing outside the section changes; any wording doubt is reported in the step's notes rather than fixed.
