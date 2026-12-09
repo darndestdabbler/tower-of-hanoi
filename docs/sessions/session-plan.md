@@ -197,7 +197,12 @@ starting with the skeleton session.
 2. Read `README.md` end to end against the brief's *What success looks
    like*, fixing what is wrong in `README.md`: every relative link
    resolves to a tracked file, sections 1 to 8 are all there, and no
-   sentence claims more than the brief's safe list. The author then
+   sentence claims more than the brief's safe list. In section 2, "Work
+   it through", correct the sentence that says the even rows are "the
+   reference rows of the column before": they are every row of the
+   column before (in the three-disc column, rows 2, 4 and 6 are the
+   whole two-disc column, the retired `1, 0` included), as section 7
+   says. The author then
    makes the repository public and tags 1.0.0; those are his, not steps.
 
 ### Session 9: The interactive page
