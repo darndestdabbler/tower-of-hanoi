@@ -138,13 +138,33 @@ disc on a smaller one, and after the seventh the whole tower is on peg 0.
 
 <!-- /tables:play -->
 
-To watch the move table being built, open the
-[interactive page](https://towerofhanoi.darndestdabbler.org/).
-It builds the table step by step for all six games side by side, one to
-four discs, each game made from the one before it, one copied value at a
-time, with a line saying what each step does; play, back, next and reset
-move through it. Below it, play any game on the pegs: pick a goal and one
-to six discs, and step through the moves one at a time.
+The [interactive page](https://towerofhanoi.darndestdabbler.org/) builds
+the move table the way it was first built by hand, one value at a time,
+in this order:
+
+- **The goals.** The six games head the sheet side by side, each a
+  start peg and an end peg, in the workbook's order 1→0, 1→2, 0→2,
+  0→1, 2→1, 2→0.
+- **One disc.** Each game's one move is its goal. This is row A, in
+  red and bold.
+- **Two, three and four discs**, each game made from the one above it.
+  The block's 2ⁿ − 1 moves are laid out, and the smaller game's rows
+  are copied, in order, to the even-numbered moves, each keeping its
+  Row ID. From three discs on, moves 4, 8 and 12, as many as the block
+  has, are retired in grey: they make no more rows. Moves 2, 6, 10 and
+  14, as many as the block has, are marked as reference rows. Each
+  reference row's From is copied up into the row above it and its To
+  down into the row below, and these are coloured light blue. Last,
+  the To above and the From below are filled with the third peg, the
+  one that is neither the reference row's From nor its To, in yellow,
+  and the new rows take the next letters, top to bottom.
+
+Play runs the steps one after another and pauses them; Back, Next and
+Reset move through them one at a time, with a step counter and a line
+saying what each step does in a footer at the bottom of the screen. On
+a phone the headings are shortened, with a key above the sheet. Below
+the table, play any game on the pegs: pick a goal and one to six discs,
+and step through the moves one at a time.
 
 ## Run it
 
