@@ -50,9 +50,10 @@ rows that were already there; they are in **bold**.
 
 Read a column on its own, top to bottom, skipping the blank cells, and it
 is the move list for that many discs. Counting its rows from 1, the rows
-just written are rows 1, 3, 5 and so on, and the even rows are the
-reference rows of the column before, kept where they were. The three-disc
-solution is the last column:
+just written are rows 1, 3, 5 and so on, and the even rows are every row
+of the column before, retired ones included, kept where they were and in
+order: in the three-disc column, rows 2, 4 and 6 are the whole two-disc
+column. The three-disc solution is the last column:
 
 `1, 0` · `1, 2` · `0, 2` · `1, 0` · `2, 1` · `2, 0` · `1, 0`
 

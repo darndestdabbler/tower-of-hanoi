@@ -19,7 +19,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 5 | The tables and the README's first sections | no | 2026-12-08 |
 | 6 | Play it, why it works, what it is | no | 2026-12-09 |
 | 7 | How it was found | no | 2026-12-09 |
-| 8 | Handoff to the blog | — | not declared |
+| 8 | Handoff to the blog | no | 2026-12-09 |
 | 9 | The interactive page | — | not declared |
 | 10 | Recursion on the worksheet (only if the author asks) | — | not declared |
 
@@ -64,3 +64,13 @@ Add README section 4, "Play it": a table of the three-disc column for the goal 1
 **Releasable: no.**
 
 Add README section 8, "How it was found", after "What it is and is not" and before "Licence": the author's own paragraph on how the rule was found, in his words, edited only for punctuation he agrees to. Without his words the step is reported blocked, and no paragraph he did not write goes in.
+
+### Session 8 — Handoff to the blog
+
+**Releasable: no.**
+
+Read README.md end to end against the brief's 'What success looks like' and correct what is wrong in it: confirm every relative link resolves to a tracked file, sections 1 to 8 are all present, and no sentence claims more than the brief's safe list; and in section 2, 'Work it through', replace the sentence that calls the even rows 'the reference rows of the column before' with one saying they are every row of the column before, retired rows included (in the three-disc column, rows 2, 4 and 6 are the whole two-disc column), as section 7 says. The generated table regions are untouched, so the README stays in step with src/tables.js. Making the repository public and tagging 1.0.0 are the author's, not steps.
+
+**Amended after acceptance:**
+
+- 2026-12-09 — step 'readme-handoff': its checks: The phrase check matched raw text, but the README wraps the corrected phrase across a line break; the check now collapses whitespace before matching. (claude-code (anthropic, claude-opus-5-5))
