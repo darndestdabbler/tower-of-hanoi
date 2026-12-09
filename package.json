@@ -1,0 +1,12 @@
+{
+  "name": "tower-of-hanoi",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
