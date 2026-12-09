@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hanoi Move Table</title>
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --fg: #1d1d1f;
+    --muted: #6b6b70;
+    --line: #d9d6cf;
+    --panel: #ffffff;
+    --accent: #2f6fb3;
+    --accent-fg: #ffffff;
+    --peg: #8a8172;
+    --highlight: #fde9a8;
+    --grid: #e2e0db;
+    --head: #f1efea;
+    --red: #c62828;
+    --fill-blue: #cfe4f6;
+    --fill-yellow: #fff1a6;
+    --fill-grey: #d6d6d6;
+    --on-fill: #1d1d1f;
+    --red-on-fill: #c62828;
+    --retired-on-fill: #5c5c62;
+    --select: #2f6fb3;
+    --select-fg: #ffffff;
+    --select-ring: transparent;
+    --pace: 200ms;
+    --disc-1: #d1495b;
+    --disc-2: #edae49;
+    --disc-3: #66a182;
+    --disc-4: #00798c;
+    --disc-5: #5c5aa8;
+    --disc-6: #8c5a3c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #17181b;
+      --fg: #ececef;
+      --muted: #a0a0a8;
+      --line: #3a3b40;
+      --panel: #212227;
+      --accent: #6ea8e6;
+      --accent-fg: #0e1116;
+      --peg: #8f877b;
+      --highlight: #5a4a14;
+      --grid: #34353b;
+      --head: #26272c;
+      --red: #ff7a7a;
+      --fill-blue: #8cc4f4;
+      --fill-yellow: #ffe066;
+      --fill-grey: #c2c2c9;
+      --on-fill: #101114;
+      --red-on-fill: #b3201a;
+      --retired-on-fill: #4a4a52;
+      --select: #ffffff;
+      --select-fg: #101114;
+      --select-ring: #101114;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  main {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .lede { color: var(--muted); margin: 0 0 20px; max-width: 46rem; }
+  .lede a { color: var(--accent); }
+  .settings, .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  label { color: var(--muted); }
+  select, button {
+    font: inherit;
+    color: var(--fg);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 12px;
+  }
+  button { cursor: pointer; min-width: 72px; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-fg);
+  }
+  .counter { color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .narration {
+    min-height: 3em;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+  }
+
+  /* The spreadsheet. The page scrolls, not a box: the wrapper only holds the
+     selection, source and travelling value on their cells.
+     Every width is in the sheet's own em, so its one font size scales it.
+     Narrow: 2 + 12 x 1.4 + 6 x 0.75 + 1.6 + 2.2 = 27.1em across. */
+  #sheet-box {
+    position: relative;
+    font-size: clamp(10px, calc((100vw - 32px) / 27.1), 13px);
+  }
+  #sheet {
+    table-layout: fixed;
+    width: 27.1em;
+    border-collapse: collapse;
+    line-height: 1.1;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  #sheet col.move { width: 2em; }
+  #sheet col.side { width: 1.4em; }
+  #sheet col.gutter { width: 0.75em; }
+  #sheet col.id { width: 1.6em; }
+  #sheet col.status { width: 2.2em; }
+  #sheet tr { height: 1.15em; }
+  #sheet tr.gap { height: 0.55em; }
+  #sheet td {
+    padding: 0;
+    text-align: center;
+    white-space: nowrap;
+    /* A cell scrolled into view stays clear of the footer. */
+    scroll-margin-bottom: var(--footer-height, 0px);
+  }
+  #sheet td.label {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--muted);
+  }
+  #sheet td.label > span { font-size: 0.8em; }
+  #sheet td .long { display: none; }
+  #sheet td.bold { font-weight: 700; }
+  #sheet td.red { color: var(--red); }
+  #sheet td.fill-blue { background: var(--fill-blue); }
+  #sheet td.fill-yellow { background: var(--fill-yellow); }
+  #sheet td.fill-grey { background: var(--fill-grey); }
+  #sheet td.filled { color: var(--on-fill); }
+  #sheet td.filled.red { color: var(--red-on-fill); }
+  #sheet tr.retired td { font-style: italic; color: var(--muted); }
+  #sheet tr.retired td.filled { color: var(--retired-on-fill); }
+  #sheet tr.retired td.red { color: var(--red); }
+  #sheet tr.retired td.filled.red { color: var(--red-on-fill); }
+  .key {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  /* The narration and controls float at the bottom of the screen while the
+     sheet is on it, and stay behind when the reader scrolls on to the pegs. */
+  #sheet-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 12px -16px 0;
+    padding: 10px 16px 12px;
+    background: var(--panel);
+    border-top: 2px solid var(--accent);
+  }
+  #sheet-footer .narration {
+    margin: 0 0 8px;
+    padding: 0;
+    background: none;
+    border: none;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    min-height: calc(4 * 1.45em);
+  }
+  #sheet-footer .controls { margin: 0; gap: 8px; }
+  #sheet-footer button { min-width: 0; }
+  @media (min-width: 760px) {
+    #sheet-box { font-size: 14px; }
+    /* 3.4 + 12 x 2.7 + 6 x 1 + 3.4 + 5.2 = 50.4em across. */
+    #sheet { width: 50.4em; }
+    #sheet col.move { width: 3.4em; }
+    #sheet col.side { width: 2.7em; }
+    #sheet col.gutter { width: 1em; }
+    #sheet col.id { width: 3.4em; }
+    #sheet col.status { width: 5.2em; }
+    #sheet tr { height: 1.3em; }
+    #sheet td .long { display: inline; }
+    #sheet td .short { display: none; }
+    .key { display: none; }
+    #sheet-footer {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 12px 0 0;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 6px 6px 0 0;
+    }
+    #sheet-footer .narration {
+      flex: 1;
+      margin: 0;
+      font-size: 1rem;
+      min-height: calc(3 * 1.45em);
+    }
+    #sheet-footer .controls { flex-wrap: nowrap; }
+    #sheet-footer button { min-width: 72px; }
+  }
+  #selection, #source, .flyer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;
+    transition: transform var(--pace) ease-out, width var(--pace), height var(--pace);
+  }
+  #selection {
+    z-index: 1;
+    border: 2px solid var(--select);
+    box-shadow: 0 0 0 1px var(--select-ring), inset 0 0 0 1px var(--select-ring);
+  }
+  #source {
+    z-index: 1;
+    border: 2px dashed var(--select);
+    box-shadow: 0 0 0 1px var(--select-ring);
+    transition: none;
+  }
+  .flyer {
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-weight: 700;
+    color: var(--select-fg);
+    background: var(--select);
+    box-shadow: 0 0 0 1px var(--select-ring);
+    border-radius: 3px;
+    opacity: 0.9;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #selection, #source, .flyer { transition: none; }
+  }
+
+  /* Play a game on the pegs */
+  details {
+    margin-top: 32px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  summary { cursor: pointer; font-weight: 600; font-size: 1.1rem; }
+  details[open] summary { margin-bottom: 12px; }
+  #pegs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 12px 8px 0;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  .peg {
+    position: relative;
+    height: 150px;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    border-bottom: 4px solid var(--peg);
+  }
+  .peg::before {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 6px;
+    height: 140px;
+    margin-left: -3px;
+    background: var(--peg);
+    border-radius: 3px 3px 0 0;
+  }
+  .disc {
+    position: relative;
+    height: 20px;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 20px;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+  .disc.moved { outline: 3px solid var(--fg); outline-offset: 1px; }
+  .peg-label {
+    text-align: center;
+    color: var(--muted);
+    padding: 4px 0 8px;
+  }
+  #recursion-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0 0 8px;
+  }
+  #stack {
+    margin: 0 0 8px;
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  #stack .frame:last-child { font-weight: 600; }
+  .list-wrap {
+    position: relative;
+    max-height: 50vh;
+    overflow: auto;
+  }
+  #moves {
+    display: grid;
+    gap: 0 6px;
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+  #moves .head {
+    color: var(--muted);
+    background: var(--panel);
+    position: sticky;
+    top: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 0 8px 4px;
+    white-space: nowrap;
+  }
+  #moves .cell {
+    padding: 1px 8px;
+    white-space: nowrap;
+    border-radius: 4px;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  #moves .number { color: var(--muted); text-align: right; }
+  #moves .cell.current { background: var(--highlight); font-weight: 700; }
+  #moves .cell.done { color: var(--muted); }
+  #moves .bracket {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px 2px 0;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #moves .bracket::before {
+    content: "";
+    align-self: stretch;
+    width: 6px;
+    border: 2px solid var(--line);
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+  }
+  #moves .bracket.active { color: var(--fg); font-weight: 600; }
+  #moves .bracket.active::before { border-color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>The move table, step by step</h1>
+  <p class="lede">
+    The move table built the way it was first built by hand: six games side by
+    side, one for each goal, and each game made from the one before it, one
+    copied value at a time.
+    <a href="https://github.com/darndestdabbler/tower-of-hanoi">The rule and how it works.</a>
+  </p>
+
+  <section>
+    <p class="key">
+      S start peg · E end peg · F from · T to · ref reference row ·
+      <i>grey italic</i> retired row
+    </p>
+    <div id="sheet-box">
+      <table id="sheet"></table>
+      <div id="selection"></div>
+      <div id="source" hidden></div>
+    </div>
+
+    <div id="sheet-footer">
+      <p class="narration" id="narration" aria-live="polite"></p>
+      <div class="controls">
+        <button id="play" class="primary">Play</button>
+        <button id="back">Back</button>
+        <button id="next">Next</button>
+        <button id="reset">Reset</button>
+        <span class="counter" id="counter"></span>
+      </div>
+    </div>
+  </section>
+
+  <details id="game">
+    <summary>Play a game on the pegs</summary>
+    <div class="settings">
+      <label>Goal <select id="goal"></select></label>
+      <label>Discs
+        <select id="discs">
+          <option>1</option><option>2</option><option selected>3</option>
+          <option>4</option><option>5</option><option>6</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="recursion"> Show recursion</label>
+    </div>
+
+    <div class="controls">
+      <button id="game-play" class="primary">Play</button>
+      <button id="game-back">Back</button>
+      <button id="game-next">Next</button>
+      <button id="game-reset">Reset</button>
+      <span class="counter" id="game-counter"></span>
+    </div>
+
+    <p class="narration" id="game-narration" aria-live="polite"></p>
+
+    <div id="pegs"></div>
+
+    <p id="recursion-note" hidden>
+      Each bracket beside the move list is one recursive call: smaller
+      tower, largest disc, smaller tower.
+      Your worksheet writes out the whole plan.
+      Recursion follows the same pattern without writing everything out first:
+      the stack remembers which tasks are in progress and what each must do
+      when its smaller task finishes.
+    </p>
+    <p id="stack" hidden></p>
+    <div class="list-wrap"><div id="moves"></div></div>
+  </details>
+</main>
+
+<script type="module">
+import { solve, play, recursive } from "../src/hanoi.js";
+import { goals, size, script, sheetAt } from "../src/steps.js";
+
+const $ = (id) => document.getElementById(id);
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// ---- The move table, drawn as a spreadsheet --------------------------------
+
+const steps = script();
+const box = $("sheet-box");
+const table = $("sheet");
+const selection = $("selection");
+const source = $("source");
+const cells = {};
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".slice(0, size.columns);
+const statusLetter = letters.at(-1);
+// After each game's To column the page draws an empty gutter; the script's
+// columns are Move #, then From and To for each game, then Row ID and status.
+const kinds = [...letters].map((_, c) =>
+  c === 0 ? "move" : c <= 2 * goals.length ? "side" : c === letters.length - 1 ? "status" : "id");
+const gutterAfter = (c) => c > 0 && c <= 2 * goals.length && c % 2 === 0;
+// The script's headings and statuses, each with a long form and a short one;
+// the media query shows one.
+const labels = {
+  "Start Peg": ["Start", "S"],
+  "End Peg": ["End", "E"],
+  "From": ["From", "F"],
+  "To": ["To", "T"],
+  "Move #": ["Move #", "#"],
+  "Row ID": ["Row ID", "ID"],
+  "reference": ["reference", "ref"],
+  "retired": ["retired", ""],
+};
+const isLabel = (value) => typeof value === "string" && Object.hasOwn(labels, value);
+const intro = "Press Next to take one step, or Play to watch them all. " +
+  "First the goals, then one block for each of one to four discs.";
+
+// Each block's "Move #" heading, top to bottom: where each block starts.
+const headings = Object.entries(sheetAt(steps.length))
+  .filter(([, c]) => c.value === "Move #")
+  .map(([address]) => address)
+  .sort((a, b) => Number(a.slice(1)) - Number(b.slice(1)));
+
+let live = {};       // what the sheet shows, cell by cell
+let done = 0;        // steps drawn, or being drawn
+let run = 0;         // bumped to cancel an animation
+let animating = false;
+let playing = false;
+let paused = false;  // a step held part-way
+let selected = "A1";
+
+function buildSheet() {
+  const cols = document.createElement("colgroup");
+  const addCol = (kind) => {
+    const col = document.createElement("col");
+    col.className = kind;
+    cols.append(col);
+  };
+  kinds.forEach((kind, c) => {
+    addCol(kind);
+    if (gutterAfter(c)) addCol("gutter");
+  });
+  table.append(cols);
+  // A row the finished sheet leaves empty is drawn short.
+  const used = new Set(Object.keys(sheetAt(steps.length)).map((a) => Number(a.slice(1))));
+  const body = table.createTBody();
+  for (let r = 1; r <= size.rows; r++) {
+    const tr = body.insertRow();
+    if (!used.has(r)) tr.className = "gap";
+    [...letters].forEach((letter, c) => {
+      cells[`${letter}${r}`] = tr.insertCell();
+      if (gutterAfter(c)) tr.insertCell();
+    });
+  }
+}
+
+// Write a value into its cell, its first `count` characters only while it is
+// being typed; a heading or status shows both its forms, one of them hidden.
+function write(td, value, count = Infinity) {
+  if (!isLabel(value)) {
+    td.textContent = String(value ?? "").slice(0, count);
+    return;
+  }
+  td.replaceChildren(...labels[value].map((text, i) => {
+    const span = document.createElement("span");
+    span.className = i === 0 ? "long" : "short";
+    span.textContent = text.slice(0, count);
+    return span;
+  }));
+}
+
+function paint(address) {
+  const c = live[address] ?? {};
+  const td = cells[address];
+  write(td, c.value);
+  td.className = [
+    isLabel(c.value) ? "label" : "",
+    c.bold ? "bold" : "",
+    c.color ?? "",
+    c.fill ? `fill-${c.fill} filled` : "",
+  ].filter(Boolean).join(" ");
+  // A row whose status reads "retired" is italic and grey.
+  if (address.startsWith(statusLetter)) {
+    td.parentElement.classList.toggle("retired", c.value === "retired");
+  }
+}
+
+function draw(sheet) {
+  live = sheet;
+  for (const address in cells) paint(address);
+}
+
+// Place an overlay on a cell, inside the sheet's own wrapper, so scrolling
+// the page carries both together.
+function place(el, td) {
+  const b = box.getBoundingClientRect();
+  const r = td.getBoundingClientRect();
+  el.style.transform = `translate(${r.left - b.left}px, ${r.top - b.top}px)`;
+  el.style.width = `${r.width}px`;
+  el.style.height = `${r.height}px`;
+}
+
+// The smallest scroll of the page that shows the cell, clear of the footer.
+const reveal = (td) => td.scrollIntoView({ block: "nearest", inline: "nearest" });
+
+function select(address, scroll = true) {
+  selected = address;
+  if (scroll) reveal(cells[address]);
+  place(selection, cells[address]);
+}
+
+// Bring the heading of the block being built into view; a copy step, the
+// smaller block's, which it copies from.
+function anchor(step) {
+  const n = step.kind === "copy" ? step.discs - 1 : step.discs;
+  reveal(cells[n === 0 ? "A1" : headings[n - 1]]);
+}
+
+// The cells' bottom scroll margin is the footer's measured height.
+new ResizeObserver(() => {
+  const height = $("sheet-footer").getBoundingClientRect().height;
+  document.documentElement.style.setProperty("--footer-height", `${height}px`);
+}).observe($("sheet-footer"));
+
+function show() {
+  $("narration").textContent = done === 0 ? intro : steps[done - 1].narration;
+  $("counter").textContent = `Step ${done} of ${steps.length}`;
+  const atEnd = done === steps.length && !animating;
+  $("back").disabled = done === 0;
+  $("next").disabled = atEnd;
+  $("play").disabled = atEnd;
+  $("play").textContent = playing || (animating && !paused) ? "Pause" : "Play";
+}
+
+// Wait ms, then for as long as the reader has paused. False if cancelled.
+async function wait(ms, id) {
+  await sleep(ms);
+  while (paused && id === run) await sleep(50);
+  return id === run;
+}
+
+// Show step k's changes one after another, from sheetAt(k) to sheetAt(k + 1);
+// while playing, go on to the next step.
+async function animate(k) {
+  const id = ++run;
+  const step = steps[k];
+  animating = true;
+  done = k + 1;
+  draw(sheetAt(k));
+  show();
+  anchor(step);
+  // Slow enough to follow each change, even in the four-disc block's long steps.
+  // Slow enough to follow each change, even in the four-disc block's long
+  // steps; Pause holds the step where it is.
+  const pace = Math.min(320, Math.max(200, 4000 / step.changes.length));
+  document.documentElement.style.setProperty("--pace", `${pace}ms`);
+  for (const change of step.changes) {
+    const { cell, from, value, ...format } = change;
+    if (from) {
+      // A copied value travels from the cell it comes from, which stays
+      // marked until the value lands.
+      select(from);
+      place(source, cells[from]);
+      source.hidden = false;
+      if (!(await wait(pace, id))) return;
+      const flyer = document.createElement("div");
+      flyer.className = "flyer";
+      flyer.textContent = value;
+      place(flyer, cells[from]);
+      box.append(flyer);
+      flyer.getBoundingClientRect();
+      select(cell);
+      place(flyer, cells[cell]);
+      if (!(await wait(pace, id))) return;
+      flyer.remove();
+      source.hidden = true;
+    } else if ("value" in change) {
+      // A typed value appears as it is typed.
+      select(cell);
+      live[cell] = { ...live[cell], ...format };
+      paint(cell);
+      cells[cell].classList.toggle("label", isLabel(value));
+      const length = isLabel(value)
+        ? Math.max(...labels[value].map((text) => text.length))
+        : String(value).length;
+      for (let i = 1; i <= length; i++) {
+        write(cells[cell], value, i);
+        if (!(await wait(pace / length, id))) return;
+      }
+    } else {
+      select(cell);
+      if (!(await wait(pace, id))) return;
+    }
+    live[cell] = { ...live[cell], ...format, ...("value" in change ? { value } : {}) };
+    paint(cell);
+  }
+  draw(sheetAt(k + 1));
+  animating = false;
+  if (done === steps.length) playing = false;
+  else if (playing && (await wait(900, id)) && playing) return animate(done);
+  show();
+}
+
+// Stop everything and draw the sheet after the first k steps, exactly;
+// on loading the page, without scrolling it.
+function land(k, scroll = true) {
+  run++;
+  playing = false;
+  paused = false;
+  animating = false;
+  source.hidden = true;
+  box.querySelectorAll(".flyer").forEach((f) => f.remove());
+  done = Math.max(0, Math.min(steps.length, k));
+  draw(sheetAt(done));
+  if (scroll && done > 0) anchor(steps[done - 1]);
+  select(done === 0 ? "A1" : steps[done - 1].changes.at(-1).cell, scroll);
+  show();
+}
+
+// Pause holds a step part-way, so a reader can look at the cells; Play goes
+// on from there, step after step.
+$("play").addEventListener("click", () => {
+  if (playing || (animating && !paused)) {
+    playing = false;
+    paused = animating;
+  } else {
+    playing = true;
+    paused = false;
+    if (!animating) animate(done);
+  }
+  show();
+});
+// Each press of Next is one step further: pressed while a step is still
+// being shown, it lands on the end of the step after it.
+$("next").addEventListener("click", () => {
+  if (animating) return land(done + 1);
+  playing = false;
+  animate(done);
+});
+$("back").addEventListener("click", () => land(done - 1));
+$("reset").addEventListener("click", () => land(0));
+window.addEventListener("resize", () => place(selection, cells[selected]));
+
+buildSheet();
+land(0, false);
+
+// ---- Play a game on the pegs ------------------------------------------------
+
+goals.forEach(([a, b], i) => $("goal").add(new Option(`${a} → ${b}`, i)));
+
+let discs, from, to, moves, recursion, k, timer = null;
+
+function setUpGame() {
+  discs = Number($("discs").value);
+  [from, to] = goals[Number($("goal").value)];
+  moves = solve(from, to, discs);
+  recursion = recursive(from, to, discs);
+  k = 0;
+  stopGame();
+  renderGame();
+}
+
+function narrate(before) {
+  if (k === 0) {
+    return `The goal: ${plural(discs, "disc")} from peg ${from} to peg ${to}, ` +
+      `in ${plural(moves.length, "move")}. The whole tower starts on peg ${from}.`;
+  }
+  const [a, b] = moves[k - 1];
+  const disc = before[a].at(-1);
+  const end = k === moves.length
+    ? ` That was the last of ${moves.length}: the tower is on peg ${to}.`
+    : "";
+  return `Move ${k} of ${moves.length}: ${a}, ${b}, disc ${disc} from peg ${a} to peg ${b}.${end}`;
+}
+
+// A recursive call of m discs whose rows start at `start` covers 2^m - 1
+// rows of recursive()'s move list. Its own move, the largest disc's, is its
+// middle row, and the rows either side are its two smaller calls. This is
+// row arithmetic only: the moves themselves come from recursive().
+const middle = (start, m) => start + 2 ** (m - 1) - 1;
+
+function brackets() {
+  const list = [];
+  const visit = (start, m) => {
+    if (m < 2) return;
+    const mid = middle(start, m);
+    list.push({ start, m, mid });
+    visit(start, m - 1);
+    visit(mid + 1, m - 1);
+  };
+  visit(0, discs);
+  return list;
+}
+
+// The calls in progress while row i is played, outermost first, each with
+// the part of it that row is in.
+function stackAt(i) {
+  const frames = [];
+  let start = 0;
+  for (let m = discs; m >= 1; m--) {
+    const mid = middle(start, m);
+    frames.push({
+      m,
+      goal: recursion[mid],
+      part: i < mid ? "first smaller tower" : "second smaller tower",
+    });
+    if (i === mid) break;
+    if (i > mid) start = mid + 1;
+  }
+  return frames;
+}
+
+function renderRecursion(before) {
+  const on = $("recursion").checked;
+  $("recursion-note").hidden = !on;
+  const strip = $("stack");
+  strip.hidden = !on || k === 0;
+  if (strip.hidden) return;
+  // The disc this move carries, as the referee has the pegs before it.
+  const disc = before[recursion[k - 1][0]].at(-1);
+  const frames = stackAt(k - 1);
+  strip.replaceChildren("Stack: ");
+  frames.forEach(({ m, goal: [a, b], part }, j) => {
+    const last = j === frames.length - 1;
+    const frame = document.createElement("span");
+    frame.className = "frame";
+    frame.textContent = `${plural(m, "disc")} ${a} → ${b} ` +
+      (last ? `(moves disc ${disc})` : `(${part})`);
+    strip.append(frame, last ? "" : " › ");
+  });
+}
+
+function renderPegs(pegs, movedTo) {
+  const pegsBox = $("pegs");
+  pegsBox.replaceChildren();
+  pegs.forEach((peg, i) => {
+    const col = document.createElement("div");
+    const stack = document.createElement("div");
+    stack.className = "peg";
+    peg.forEach((disc, j) => {
+      const d = document.createElement("div");
+      d.className = "disc" + (i === movedTo && j === peg.length - 1 ? " moved" : "");
+      d.style.width = `${30 + (disc / discs) * 60}%`;
+      d.style.background = `var(--disc-${disc})`;
+      d.textContent = disc;
+      stack.append(d);
+    });
+    const label = document.createElement("div");
+    label.className = "peg-label";
+    label.textContent = `Peg ${i}`;
+    col.append(stack, label);
+    pegsBox.append(col);
+  });
+}
+
+function addCell(list, className, text, column, row) {
+  const el = document.createElement("div");
+  el.className = className;
+  el.textContent = text;
+  el.style.gridColumn = column;
+  el.style.gridRow = row;
+  list.append(el);
+  return el;
+}
+
+function renderMoves() {
+  const list = $("moves");
+  list.replaceChildren();
+  const overlay = $("recursion").checked && discs > 1;
+  list.style.gridTemplateColumns = "max-content max-content" +
+    (overlay ? ` repeat(${discs - 1}, max-content)` : "");
+  addCell(list, "head", "Move", 1, 1);
+  addCell(list, "head", "From, to", 2, 1);
+  moves.forEach(([a, b], i) => {
+    const state = i === k - 1 ? " current" : i < k - 1 ? " done" : "";
+    addCell(list, "cell number" + state, i + 1, 1, i + 2);
+    addCell(list, "cell" + state, `${a}, ${b}`, 2, i + 2);
+  });
+  if (overlay) {
+    addCell(list, "head", "Recursive calls", `3 / span ${discs - 1}`, 1);
+    // One bracket per call of two or more discs, the largest outermost.
+    for (const { start, m, mid } of brackets()) {
+      const [a, b] = recursion[mid];
+      const span = 2 ** m - 1;
+      const bracket = addCell(list, "bracket", `${plural(m, "disc")} ${a} → ${b}`,
+        m + 1, `${2 + start} / span ${span}`);
+      if (k > 0 && start <= k - 1 && k - 1 < start + span) bracket.classList.add("active");
+      bracket.title = `${plural(m, "disc")} from peg ${a} to peg ${b}: ` +
+        "smaller tower, largest disc, smaller tower";
+    }
+  }
+  // Keep the current move in view inside the list's own scroll box.
+  const current = list.querySelector(".current");
+  const wrap = list.parentElement;
+  wrap.scrollTop = current ? current.offsetTop - wrap.clientHeight / 2 : 0;
+}
+
+function renderGame() {
+  const before = play(moves.slice(0, Math.max(0, k - 1)), discs, from).pegs;
+  const now = play(moves.slice(0, k), discs, from).pegs;
+  // The disc just moved is the one now on top of the move's TO peg.
+  renderPegs(now, k > 0 ? moves[k - 1][1] : null);
+  renderMoves();
+  renderRecursion(before);
+  $("game-narration").textContent = narrate(before);
+  $("game-counter").textContent = `Move ${k} of ${moves.length}`;
+  $("game-back").disabled = k === 0;
+  $("game-next").disabled = k === moves.length;
+  $("game-play").disabled = k === moves.length;
+}
+
+function stopGame() {
+  clearInterval(timer);
+  timer = null;
+  $("game-play").textContent = "Play";
+}
+
+function goGame(target) {
+  k = Math.max(0, Math.min(moves.length, target));
+  if (k === moves.length) stopGame();
+  renderGame();
+}
+
+$("game-play").addEventListener("click", () => {
+  if (timer) return stopGame();
+  $("game-play").textContent = "Pause";
+  timer = setInterval(() => goGame(k + 1), 900);
+});
+$("game-next").addEventListener("click", () => { stopGame(); goGame(k + 1); });
+$("game-back").addEventListener("click", () => { stopGame(); goGame(k - 1); });
+$("game-reset").addEventListener("click", () => { stopGame(); goGame(0); });
+$("discs").addEventListener("change", setUpGame);
+$("goal").addEventListener("change", setUpGame);
+$("recursion").addEventListener("change", renderGame);
+
+setUpGame();
+</script>
+</body>
+</html>
