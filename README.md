@@ -115,6 +115,28 @@ out: one column per goal, read top to bottom, for one to four discs.
 
 <!-- /tables:goals -->
 
+## Play it
+
+Here is the three-disc column for `1, 0` played on the pegs, one move at
+a time. The discs are numbered by size, 1 the smallest, and each peg
+lists its discs bottom to top; a dash is an empty peg. No move puts a
+disc on a smaller one, and after the seventh the whole tower is on peg 0.
+
+<!-- tables:play -->
+
+| Move | From, to | Peg 0 | Peg 1 | Peg 2 |
+| --- | --- | --- | --- | --- |
+| Start |  | — | 3 2 1 | — |
+| 1 | 1, 0 | 1 | 3 2 | — |
+| 2 | 1, 2 | 1 | 3 | 2 |
+| 3 | 0, 2 | — | 3 | 2 1 |
+| 4 | 1, 0 | 3 | — | 2 1 |
+| 5 | 2, 1 | 3 | 1 | 2 |
+| 6 | 2, 0 | 3 2 | 1 | — |
+| 7 | 1, 0 | 3 2 1 | — | — |
+
+<!-- /tables:play -->
+
 ## Run it
 
 The rule is `src/hanoi.js`, a JavaScript module with no dependencies. It
@@ -140,6 +162,81 @@ console.log(solve(1, 0, 3)); // from peg 1 to peg 0, three discs
 
 `solve(from, to, discs)` takes up to 20 discs. The tables in this README
 are generated from the same module by `node src/tables.js`.
+
+## Why it works
+
+The usual solution is recursive. To get a tower of `n` discs from peg `a`
+to peg `b`, with `c` the third peg:
+
+```
+solve(n, a, b) = solve(n-1, a, c); move(a, b); solve(n-1, c, b)
+```
+
+Get the smaller tower out of the way onto `c`, move the largest disc to
+`b`, and put the smaller tower back on top of it.
+
+Now read a reference row `a, b` as the task "get the tower from `a` to
+`b`". The rule turns it into three rows:
+
+```
+a, c     the smaller tower from a to the third peg
+a, b     the largest disc from a to b
+c, b     the smaller tower from the third peg to b
+```
+
+Those are the three parts of the recursive definition, in the same order.
+The middle row is one disc's move, so it is retired and stays as it is.
+The outer two are tasks for one disc fewer, so they become the next
+reference rows. After the last iteration each task is for a single disc,
+which is one move. The rule is the recursive definition read as a
+rewriting rule, applied to every reference row at once.
+
+So the worksheet and the recursion write the same moves in the same order,
+and the tests check that they do. They differ in the order of the work.
+The worksheet fills in a whole level at a time: every task for `n - 1`
+discs, then every task for `n - 2`, and so on. Recursion finishes the
+first smaller task completely before it starts the second.
+
+## What it is and is not
+
+**What it is.** The worksheet shows how a recursive definition whose
+calls branch independently can be expanded iteratively, one level at a
+time. Hanoi is especially neat because the expanded structure, read
+in order, already is the move list. The rule gives a legal solution of
+`2^n - 1` moves.
+
+**Two ways one solution sits inside the next.**
+
+- *A new largest disc.* The solution for `n + 1` discs is the solution
+  for `n` discs onto the third peg, one move of the largest disc, and the
+  solution for `n` discs from the third peg onto the goal. That is the
+  recursive definition again.
+- *A new smallest disc.* The solution for `n + 1` discs, with its rows
+  counted from 1, holds the solution for `n` discs and the same goal in
+  its even rows, unchanged and in order. The odd rows are the moves of
+  the new smallest disc. This is what each iteration of the worksheet
+  does: it keeps every row where it was and writes new rows in the gaps.
+
+**What it costs.** The worksheet holds the whole column, `2^n - 1` rows
+for `n` discs. Recursion can give out each move as it reaches it, and
+needs to remember only the tasks it is in the middle of, one for each
+disc. The worksheet trades that memory for doing the work a level at a
+time.
+
+**Why `2^n - 1` is the fewest.** The worksheet shows that `2^n - 1` moves
+are enough. That they are the fewest possible is a separate argument, the
+standard one. The largest disc has to move at least once. Before it
+first moves, every smaller disc must be off it and off its goal peg, so
+all `n - 1` of them are stacked on the third peg, which takes at least as
+many moves as the smallest solution for `n - 1` discs. After it last
+moves, they all have to come back on top of it, which takes as many
+again. So the fewest moves for `n` discs is at least twice the fewest for
+`n - 1`, plus one. With 1 move for one disc, that gives at least `2^n - 1`
+moves, and the worksheet uses exactly that many.
+
+**What is not claimed.** The method is not claimed to be new, and no
+standard name for it is claimed. It is not a general replacement for
+recursion. Nothing here is said about four or more pegs.
 
 ## Licence
 

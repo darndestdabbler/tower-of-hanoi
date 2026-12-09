@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { workedTable, goalsTable, fillRegions, regions } from "./tables.js";
+import { workedTable, goalsTable, playTable, fillRegions, regions } from "./tables.js";
 
 test("workedTable", () => {
   assert.equal(
@@ -29,6 +29,20 @@ test("goalsTable", () => {
   );
 });
 
+test("playTable", () => {
+  assert.equal(
+    playTable(1, 0, 2),
+    [
+      "| Move | From, to | Peg 0 | Peg 1 | Peg 2 |",
+      "| --- | --- | --- | --- | --- |",
+      "| Start |  | — | 2 1 | — |",
+      "| 1 | 1, 2 | — | 2 | 1 |",
+      "| 2 | 1, 0 | 2 | — | 1 |",
+      "| 3 | 2, 0 | 2 1 | — | — |",
+    ].join("\n"),
+  );
+});
+
 test("fillRegions", () => {
   const readme = [
     "# Title",
@@ -38,6 +52,9 @@ test("fillRegions", () => {
     "between",
     "<!-- tables:goals -->",
     "<!-- /tables:goals -->",
+    "<!-- tables:play -->",
+    "stale",
+    "<!-- /tables:play -->",
     "end",
   ].join("\r\n");
   const expected = [
@@ -53,6 +70,11 @@ test("fillRegions", () => {
     regions.goals(),
     "",
     "<!-- /tables:goals -->",
+    "<!-- tables:play -->",
+    "",
+    regions.play(),
+    "",
+    "<!-- /tables:play -->",
     "end",
   ].join("\n").replaceAll("\n", "\r\n");
   const filled = fillRegions(readme);

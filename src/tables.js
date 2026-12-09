@@ -4,7 +4,7 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { worksheet, solve } from "./hanoi.js";
+import { worksheet, solve, play } from "./hanoi.js";
 
 // The six goals in the order of the author's workbook.
 export const goals = [[1, 0], [1, 2], [0, 2], [0, 1], [2, 1], [2, 0]];
@@ -44,11 +44,24 @@ export function goalsTable(discs) {
   return table(["Move", ...goals.map(([from, to]) => `${from} → ${to}`)], rows);
 }
 
+// The move list for one goal played on the pegs: a start row, then one row
+// per move with what each peg holds after it, bottom to top, as `play`
+// reports it. An empty peg is a dash.
+export function playTable(from, to, discs) {
+  const moves = solve(from, to, discs);
+  const holds = (k) =>
+    play(moves.slice(0, k), discs, from).pegs.map((peg) => peg.join(" ") || "—");
+  const rows = [["Start", "", ...holds(0)]];
+  moves.forEach((move, i) => rows.push([String(i + 1), cell(move), ...holds(i + 1)]));
+  return table(["Move", "From, to", "Peg 0", "Peg 1", "Peg 2"], rows);
+}
+
 // What each marked region of the README holds.
 export const regions = {
   worked: () => workedTable(1, 0, 3),
   goals: () =>
     [1, 2, 3, 4].map((n) => `**${discWord(n)}**\n\n${goalsTable(n)}`).join("\n\n"),
+  play: () => playTable(1, 0, 3),
 };
 
 // The README with each region between `<!-- tables:NAME -->` and
