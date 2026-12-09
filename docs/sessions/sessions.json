@@ -70,9 +70,9 @@
     {
       "number": 4,
       "title": "The rule, the referee and the workbook",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-08T22:50:18.360000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-08T22:52:59.178000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
