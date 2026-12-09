@@ -228,3 +228,53 @@ starting with the skeleton session.
    beside its three lines of code). Add it to `page/index.html`, built
    from `recursive` and `play`, adding no Hanoi logic. If he does not
    want it, report the step blocked so the person cancels the session.
+
+### Session 11: How it was found, tightened
+
+1. Register.
+2. In `README.md`, replace the body of section 8, "How it was found",
+   with the six paragraphs under *The approved text*, below, word for
+   word, wrapped at the README's line width. The heading stays, and
+   nothing outside the section changes. The author approved this text
+   in a consult on 2026-12-09; it replaces his first account, which
+   session 7 wrote. Change no word of it: a wording doubt is reported
+   in the step's notes, not fixed.
+
+**The approved text.**
+
+> I could never really understand the recursive rule, and that
+> frustrated me. So I set out to document the puzzle systematically
+> instead, in Excel.
+>
+> I began by writing down every possible move among three pegs. There
+> are six. Then I noticed that those six moves are also the six
+> solutions to the trivial one-disc game, one for each choice of start
+> and end peg. So I did the same for two discs: all six games, side by
+> side.
+>
+> The first pattern I saw was that the middle row of every two-disc
+> solution was the one-disc solution. *Huh, I wonder if that holds for
+> three discs.* I wrote the three-disc games underneath, and it did. But
+> there was more: the whole two-disc solution was sitting inside the
+> three-disc one, its rows 1, 2 and 3 at rows 2, 4 and 6.
+>
+> Was anything else lurking? It took me a while to see that the first
+> two moves of a two-disc solution always leave from the same peg. Once
+> I saw that, I saw almost at once that the last two always arrive at
+> the same peg. I color-coded the matching pegs, and found that the
+> first three moves of every three-disc game take the same coloring, and
+> so do the last three.
+>
+> Four discs showed me one more thing. The middle row of a three-move
+> group can be color-coded only the first time it appears; in every
+> larger game it just comes along for the ride. I colored those rows
+> grey and called them *retired*. The rows still carrying color I called
+> *reference* rows. Together they make up the even-numbered moves of
+> each game.
+>
+> With one to four discs in front of me, I wrote down steps for deriving
+> the solution for n + 1 discs from the solution for n. I thought it was
+> pretty cool. But I was no longer teaching programming, and I doubted
+> students would care that I had found a pattern, so I set it aside.
+> Later, after several months of programming with AI, I remembered the
+> worksheet and asked AI to help me interpret what I had done.
