@@ -114,9 +114,9 @@
     {
       "number": 6,
       "title": "Play it, why it works, what it is",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-09T03:22:23.255000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-09T03:25:05.823000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
