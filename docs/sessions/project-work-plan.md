@@ -23,6 +23,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 9 | The interactive page | no | 2026-12-09 |
 | 10 | Recursion on the worksheet (only if the author asks) | no | 2026-12-09 |
 | 11 | How it was found, tightened | no | 2026-12-09 |
+| 12 | The page at its own address | no | 2026-12-09 |
 
 ### Session 1 — Author or import the solution plan
 
@@ -93,3 +94,9 @@ Add Animation 2, recursion on the worksheet, to page/index.html in Sol's form, a
 **Releasable: no.**
 
 Replace the body of section 8 of README.md, "How it was found", with the six paragraphs of text the author approved in a consult on 2026-12-09, word for word and wrapped at the README's line width. The heading stays and nothing outside the section changes; any wording doubt is reported in the step's notes rather than fixed.
+
+### Session 12 — The page at its own address
+
+**Releasable: no.**
+
+Publish the interactive page at the root of https://towerofhanoi.darndestdabbler.org/ by a GitHub Actions deployment instead of GitHub Pages serving the default branch. Add src/site.js, a Node-only assembler whose one export assemble(outDir) writes exactly <outDir>/index.html (page/index.html with its one module specifier "../src/hanoi.js" changed to "./src/hanoi.js", throwing unless that specifier occurs exactly once) and <outDir>/src/hanoi.js (a byte-for-byte copy), runnable as `node src/site.js <outDir>`, with src/site.test.js proving the folder holds those two files only, every relative import in the assembled page resolves inside it, hanoi.js is unchanged and the page differs only in that specifier. Add .github/workflows/pages.yml, modelled on the configurator's, which on workflow_dispatch or a pushed release tag matching "[0-9]+.[0-9]+.[0-9]+" checks out, configures Pages, runs `node src/site.js _site`, uploads _site and deploys, runs no tests and writes no CNAME. Change the interactive page's link in README section 4 to https://towerofhanoi.darndestdabbler.org/ and nothing else. page/index.html does not change.

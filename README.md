@@ -139,7 +139,7 @@ disc on a smaller one, and after the seventh the whole tower is on peg 0.
 <!-- /tables:play -->
 
 To watch it happen, open the
-[interactive page](https://darndestdabbler.github.io/tower-of-hanoi/page/).
+[interactive page](https://towerofhanoi.darndestdabbler.org/).
 Pick one to six discs and any goal, and step through it with play, back,
 next and reset: first the worksheet is built one iteration at a time,
 then its last column is played on the pegs, one move per step, with a
