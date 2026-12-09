@@ -524,3 +524,117 @@ A→C, A→B, C→B, the two-disc solution from A to B.
 The author's, not a step: the tag 1.2.0 (session 13's page and this
 session's C#, features added, the rule unchanged), which publishes the
 page.
+
+### Session 15: The move table, condensed to fit a phone
+
+The author asked for this in a consult on 2026-12-09, after tagging
+1.2.0, and approved a mockup of it the same day. The sheet as session
+13 drew it is fifteen columns of 4.5rem with column letters, row
+numbers and gridlines, inside its own scroll box, with the narration
+above it: about 1,100px wide, so a phone shows a corner of it, and the
+narration is far from the cell being written. The sheet becomes one
+tight table that fits a phone's width, with a gutter between the games
+as the author's workbook has, and the narration and controls move to a
+footer that floats at the bottom of the screen.
+
+Only `page/index.html` changes. `src/steps.js` and its cell addresses
+stay as they are: the gutters, the short headings and the retired
+style are how the page draws the script, not changes to it. "Play a
+game on the pegs" stays exactly as it is, with its own controls and
+narration.
+
+**The table.** One `<table>` with `table-layout: fixed` and a
+`<colgroup>`, every width in the sheet's own `em`, so one font size
+scales the whole sheet. No column letters, no row numbers, no
+gridlines, no scroll box. After each game's To column the page draws
+an empty gutter cell, six in all; it is not a cell of the script.
+Cells have no padding, are centred, and are set in the monospace stack
+with tabular figures. A row the finished sheet leaves empty is 0.55em
+high.
+
+| | Below 760px | 760px and up |
+| --- | --- | --- |
+| Sheet font size | `clamp(10px, calc((100vw - 32px) / 27.1), 13px)` | 14px |
+| Move # column | 2em | 3.4em |
+| Each peg column | 1.4em | 2.7em |
+| Each gutter | 0.75em | 1em |
+| Row ID column | 1.6em | 3.4em |
+| Status column | 2.2em | 5.2em |
+| Row height | 1.15em | 1.3em |
+
+Below 760px the twelve peg columns, six gutters and three other
+columns come to 27.1em, which is the divisor in the font size: the
+sheet fills the width inside the page's 16px gutters.
+
+**Headings and statuses.** The script's values are shown through a map
+held in the page, each with a long and a short form; a media query
+shows one. They are set in the body font at 0.8em, in the muted
+colour, and are typed a character at a time as now.
+
+| The script's value | Below 760px | 760px and up |
+| --- | --- | --- |
+| Start Peg | S | Start |
+| End Peg | E | End |
+| From | F | From |
+| To | T | To |
+| Move # | # | Move # |
+| Row ID | ID | Row ID |
+| reference | ref | reference |
+| retired | nothing | retired |
+
+Below 760px a one-line key sits above the sheet: S start peg, E end
+peg, F from, T to, ref reference row, grey italic retired row. It is
+hidden at 760px and up.
+
+**Retired rows.** A row whose status cell reads "retired" is italic,
+its text grey, as well as filled grey as now. Row `A` stays red and
+bold, and italic where it is retired.
+
+**Dark mode.** The fills are bright, with dark text on them: light
+blue `#8cc4f4`, yellow `#ffe066`, grey `#c2c2c9`; text on a filled
+cell `#101114`, row `A` on a filled cell `#b3201a`, retired text on a
+filled cell `#4a4a52`. Unfilled cells keep light text on the dark
+page. The selection box and the travelling value are white with a
+`#101114` ring round them, because the accent blue is lost on the
+bright blue fill. Light mode keeps its colours.
+
+**The footer.** The narration, Play, Back, Next, Reset and the step
+counter are one block directly after the sheet, in the same section,
+with `position: sticky; bottom: 0`: it floats at the bottom of the
+screen while the sheet is on screen and stays behind when the reader
+scrolls down to the pegs. Below 760px it runs the full width of the
+screen, the narration above the controls, and the narration keeps
+room for four lines so the sheet does not move as the text changes.
+At 760px and up it is one row, narration on the left with room for
+three lines, controls on the right.
+
+**Scrolling.** The page scrolls, not a box. Each step brings its
+block's heading into view (a copy step, the smaller block's), and each
+cell as it is selected, by the smallest scroll that shows it, clear of
+the footer: the cells' bottom scroll margin is the footer's measured
+height. Loading the page scrolls nothing. The selection box, the
+dashed source box and the travelling value are placed inside the
+sheet's own wrapper, so scrolling does not move them off their cells.
+Back, Next and Reset land on `sheetAt` exactly, as now, and the page
+opens at step 0.
+
+1. Register.
+2. In `page/index.html`, redraw the sheet as **The table**,
+   **Headings and statuses**, **Retired rows** and **Dark mode** say,
+   with both widths from the one markup and a `min-width: 760px` media
+   query. The animation's order, pace and pause are unchanged.
+3. In `page/index.html`, move the sheet's narration, controls and
+   counter into the footer as **The footer** says, remove the scroll
+   box, and make the page scroll as **Scrolling** says.
+
+Not in this session: `src/steps.js`, `src/hanoi.js`, `src/site.js`,
+their tests, `README.md` (its paragraph on the page is still true),
+and "Play a game on the pegs". The page still adds no Hanoi logic and
+still holds `"../src/hanoi.js"` and `"../src/steps.js"` exactly once
+each, so `src/site.test.js` passes as it is. No public method is added
+or changed, so no test is.
+
+The author's, not a step: a look at the published page on his own
+phone, in light and dark mode, which the mockup did not get; and the
+tag 1.3.0 (the page's layout changed, the rule unchanged), which
+publishes the page.
