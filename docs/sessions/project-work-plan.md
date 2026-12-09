@@ -21,7 +21,8 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 7 | How it was found | no | 2026-12-09 |
 | 8 | Handoff to the blog | no | 2026-12-09 |
 | 9 | The interactive page | no | 2026-12-09 |
-| 10 | Recursion on the worksheet (only if the author asks) | — | not declared |
+| 10 | Recursion on the worksheet (only if the author asks) | no | 2026-12-09 |
+| 11 | How it was found, tightened | — | not declared |
 
 ### Session 1 — Author or import the solution plan
 
@@ -80,3 +81,9 @@ Read README.md end to end against the brief's 'What success looks like' and corr
 **Releasable: no.**
 
 Add the interactive page: page/index.html plays Animation 1, the worksheet, for one to six discs and any of the six goals, with play, back, next and reset controls and one line of narration per step. The steps first build the worksheet column by column (the seed row, then each iteration, new rows in bold, laid out as the README lays them out), then play the finished column on three drawn pegs one move at a time. Its inline script is an ES module importing worksheet and play from ../src/hanoi.js; the pegs drawn after move k are play(moves.slice(0, k), discs, from).pegs, and the page adds no Hanoi logic of its own. No author's existing page was supplied, so it is written fresh. Then README section 4 (Play it) links to the page's GitHub Pages address and section 5 (Run it) says how to open it locally over a static server, since browsers refuse module imports over file://.
+
+### Session 10 — Recursion on the worksheet (only if the author asks)
+
+**Releasable: no.**
+
+Add Animation 2, recursion on the worksheet, to page/index.html in Sol's form, as the author chose, and make it a view the reader can switch on and off at any step, not a one-time animation. A 'Show recursion' checkbox beside the disc and goal settings adds an overlay. Once the last column is on screen, nested brackets beside that column outline each recursive call of two or more discs: smaller tower, largest disc, smaller tower. Each bracket is labelled with its disc count and goal. While the moves play, the brackets that contain the current move are highlighted, and a small stack strip lists those calls from the outermost in, each with the part it is in (first smaller tower, largest disc, second smaller tower). Sol's sentence for the page appears as the overlay's caption. Turning the checkbox off removes the overlay and leaves Animation 1 as it was. The overlay is built from recursive (its move list, which equals the last column) and play (which disc each row moves). A call's rows are 2^m - 1 consecutive rows, and its goal is its middle row, so the page uses only row arithmetic and adds no Hanoi logic.

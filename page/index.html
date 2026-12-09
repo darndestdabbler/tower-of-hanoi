@@ -161,6 +161,40 @@
   #sheet .cell.retired { color: var(--muted); }
   #sheet .cell.current { background: var(--highlight); }
   #sheet .cell.done { color: var(--muted); }
+  #recursion-note {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin: 0 0 8px;
+  }
+  #stack {
+    margin: 0 0 8px;
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+  }
+  #stack .frame:last-child { font-weight: 600; }
+  #sheet .bracket {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px 2px 0;
+    color: var(--muted);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #sheet .bracket::before {
+    content: "";
+    align-self: stretch;
+    width: 6px;
+    border: 2px solid var(--line);
+    border-left: none;
+    border-radius: 0 6px 6px 0;
+  }
+  #sheet .bracket.active { color: var(--fg); font-weight: 600; }
+  #sheet .bracket.active::before { border-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -189,6 +223,7 @@
         <option value="2,0">2 → 0</option>
       </select>
     </label>
+    <label><input type="checkbox" id="recursion"> Show recursion</label>
   </div>
 
   <div class="controls">
@@ -204,16 +239,26 @@
   <div id="pegs"></div>
 
   <h2>Worksheet</h2>
+  <p id="recursion-note" hidden>
+    Each bracket beside the last column is one recursive call: smaller
+    tower, largest disc, smaller tower. The brackets appear once the last
+    column is written.
+    Your worksheet writes out the whole plan.
+    Recursion follows the same pattern without writing everything out first:
+    the stack remembers which tasks are in progress and what each must do
+    when its smaller task finishes.
+  </p>
+  <p id="stack" hidden></p>
   <div class="sheet-wrap"><div id="sheet"></div></div>
 </main>
 
 <script type="module">
-import { worksheet, play } from "../src/hanoi.js";
+import { worksheet, play, recursive } from "../src/hanoi.js";
 
 const $ = (id) => document.getElementById(id);
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
-let discs, from, to, columns, moves, step, timer = null;
+let discs, from, to, columns, moves, recursion, step, timer = null;
 
 // Steps 0 .. discs-1 build the worksheet one column at a time; each step
 // after that plays one more move of the last column.
@@ -224,6 +269,7 @@ function setUp() {
   [from, to] = $("goal").value.split(",").map(Number);
   columns = worksheet(from, to, discs);
   moves = columns.at(-1);
+  recursion = recursive(from, to, discs);
   step = 0;
   stop();
   render();
@@ -254,6 +300,63 @@ function narrate(k, before) {
   return `Move ${k} of ${moves.length}: ${a}, ${b}, disc ${disc} from peg ${a} to peg ${b}.${end}`;
 }
 
+// A recursive call of m discs whose rows start at `start` covers 2^m - 1
+// rows of recursive()'s move list. Its own move, the largest disc's, is its
+// middle row, and the rows either side are its two smaller calls. This is
+// row arithmetic only: the moves themselves come from recursive().
+const middle = (start, m) => start + 2 ** (m - 1) - 1;
+
+function brackets() {
+  const list = [];
+  const visit = (start, m) => {
+    if (m < 2) return;
+    const mid = middle(start, m);
+    list.push({ start, m, mid });
+    visit(start, m - 1);
+    visit(mid + 1, m - 1);
+  };
+  visit(0, discs);
+  return list;
+}
+
+// The calls in progress while row i is played, outermost first, each with
+// the part of it that row is in.
+function stackAt(i) {
+  const frames = [];
+  let start = 0;
+  for (let m = discs; m >= 1; m--) {
+    const mid = middle(start, m);
+    frames.push({
+      m,
+      goal: recursion[mid],
+      part: i < mid ? "first smaller tower" : "second smaller tower",
+    });
+    if (i === mid) break;
+    if (i > mid) start = mid + 1;
+  }
+  return frames;
+}
+
+function renderRecursion(k, before) {
+  const on = $("recursion").checked;
+  $("recursion-note").hidden = !on;
+  const strip = $("stack");
+  strip.hidden = !on || k === 0;
+  if (strip.hidden) return;
+  // The disc this move carries, as the referee has the pegs before it.
+  const disc = before[recursion[k - 1][0]].at(-1);
+  const frames = stackAt(k - 1);
+  strip.replaceChildren("Stack: ");
+  frames.forEach(({ m, goal: [a, b], part }, j) => {
+    const last = j === frames.length - 1;
+    const frame = document.createElement("span");
+    frame.className = "frame";
+    frame.textContent = `${plural(m, "disc")} ${a} → ${b} ` +
+      (last ? `(moves disc ${disc})` : `(${part})`);
+    strip.append(frame, last ? "" : " › ");
+  });
+}
+
 function renderPegs(pegs, movedTo) {
   const box = $("pegs");
   box.replaceChildren();
@@ -281,7 +384,9 @@ function renderSheet(k) {
   const sheet = $("sheet");
   sheet.replaceChildren();
   const shown = Math.min(step, discs - 1);
-  sheet.style.gridTemplateColumns = `repeat(${shown + 1}, max-content)`;
+  const overlay = $("recursion").checked && shown === discs - 1 && discs > 1;
+  sheet.style.gridTemplateColumns = `repeat(${shown + 1}, max-content)` +
+    (overlay ? ` repeat(${discs - 1}, max-content)` : "");
   for (let c = 0; c <= shown; c++) {
     const head = document.createElement("div");
     head.className = "head";
@@ -307,6 +412,28 @@ function renderSheet(k) {
       sheet.append(cell);
     });
   }
+  if (overlay) {
+    const head = document.createElement("div");
+    head.className = "head";
+    head.textContent = "Recursive calls";
+    head.style.gridColumn = `${shown + 2} / span ${discs - 1}`;
+    head.style.gridRow = 1;
+    sheet.append(head);
+    // One bracket per call of two or more discs, the largest outermost.
+    for (const { start, m, mid } of brackets()) {
+      const [a, b] = recursion[mid];
+      const size = 2 ** m - 1;
+      const bracket = document.createElement("div");
+      bracket.className = "bracket";
+      if (k > 0 && start <= k - 1 && k - 1 < start + size) bracket.classList.add("active");
+      bracket.textContent = `${plural(m, "disc")} ${a} → ${b}`;
+      bracket.title = `${plural(m, "disc")} from peg ${a} to peg ${b}: ` +
+        "smaller tower, largest disc, smaller tower";
+      bracket.style.gridColumn = shown + m;
+      bracket.style.gridRow = `${2 + start} / span ${size}`;
+      sheet.append(bracket);
+    }
+  }
   // Keep the current move in view inside the worksheet's own scroll box.
   const current = sheet.querySelector(".current");
   const wrap = sheet.parentElement;
@@ -321,6 +448,7 @@ function render() {
   const movedTo = k > 0 ? moves[k - 1][1] : null;
   renderPegs(now, movedTo);
   renderSheet(k);
+  renderRecursion(k, before);
   $("narration").textContent = narrate(k, before);
   $("counter").textContent = `Step ${step + 1} of ${lastStep() + 1}`;
   $("back").disabled = step === 0;
@@ -350,6 +478,7 @@ $("back").addEventListener("click", () => { stop(); go(step - 1); });
 $("reset").addEventListener("click", () => { stop(); go(0); });
 $("discs").addEventListener("change", setUp);
 $("goal").addEventListener("change", setUp);
+$("recursion").addEventListener("change", render);
 
 setUp();
 </script>
