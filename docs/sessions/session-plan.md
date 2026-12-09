@@ -638,3 +638,49 @@ The author's, not a step: a look at the published page on his own
 phone, in light and dark mode, which the mockup did not get; and the
 tag 1.3.0 (the page's layout changed, the rule unchanged), which
 publishes the page.
+
+### Session 16: The README says what the animation does
+
+The author asked for this on 2026-12-09, after session 15 closed and
+1.3.0 was tagged: the README should describe what the page's animation
+does, not only that it exists. Its paragraph after "Play it" says the
+page builds the move table step by step, but not what the steps are,
+so a reader of the README cannot tell what they will watch.
+
+1. Register.
+2. In `README.md` section 4, "Play it", replace the paragraph that
+   begins "To watch the move table being built" with a short lead-in
+   that keeps the link to the
+   [interactive page](https://towerofhanoi.darndestdabbler.org/), then
+   what the animation does, in the order `src/steps.js` scripts it:
+   - **The goals.** The six games head the sheet side by side, each a
+     start peg and an end peg, in the workbook's order 1→0, 1→2, 0→2,
+     0→1, 2→1, 2→0.
+   - **One disc.** Each game's one move is its goal. This is row `A`,
+     in red and bold.
+   - **Two, three and four discs**, each game made from the one above
+     it: lay out the block's 2ⁿ − 1 moves; copy the smaller game's
+     rows, in order, to the even-numbered moves, each keeping its Row
+     ID; from three discs on, retire moves 4, 8 and 12, as many as
+     the block has (grey), which make no more rows; mark moves 2, 6,
+     10 and 14, as many as the block has, as reference rows;
+     copy each reference row's From up into the row above and its To
+     down into the row below, and colour them light blue; fill the To
+     above and the From below with the third peg, in yellow, and give
+     the new rows the next letters, top to bottom.
+
+   Then a sentence on how to watch it: Play (which pauses), Back,
+   Next and Reset, a step counter, and the narration of each step in
+   a footer at the bottom of the screen; on a phone the headings are
+   short, with a key above the sheet. Then, as now, the pegs: below
+   the table, play any game on the pegs, a goal and one to six discs,
+   one move at a time. Write it as prose and one list, in the
+   README's voice; no figure.
+
+Not in this session: `page/index.html`, `src/`, their tests and every
+other section of the README. The generated table regions stay as they
+are, so `src/tables.test.js` passes as it is. No public method is
+added or changed, so no test is.
+
+No release: the README is read on GitHub, not on the published page,
+so the site does not change and 1.3.0 stands.
