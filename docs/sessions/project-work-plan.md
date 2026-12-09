@@ -1,0 +1,89 @@
+# Project work plan — sessions
+
+**Written by `dabbler` as a fold of `activity-log.json`.**
+Hand edits are overwritten by the next append. The record is the log;
+this page is one view of it.
+
+---
+
+## Sessions
+
+The numbered sessions are declared from `session-plan.md`; each one's task is what its own plan step declared.
+
+| # | Session | Releasable | Declared |
+| ---: | --- | --- | --- |
+| 1 | Author or import the solution plan | no | 2026-12-08 |
+| 2 | Challenge the plan, then break it into numbered sessions | no | 2026-12-08 |
+| 3 | The skeleton | no | 2026-12-08 |
+| 4 | The rule, the referee and the workbook | no | 2026-12-08 |
+| 5 | The tables and the README's first sections | no | 2026-12-08 |
+| 6 | Play it, why it works, what it is | no | 2026-12-09 |
+| 7 | How it was found | no | 2026-12-09 |
+| 8 | Handoff to the blog | no | 2026-12-09 |
+| 9 | The interactive page | no | 2026-12-09 |
+| 10 | Recursion on the worksheet (only if the author asks) | no | 2026-12-09 |
+| 11 | How it was found, tightened | — | not declared |
+
+### Session 1 — Author or import the solution plan
+
+**Releasable: no.**
+
+Write the solution plan for the Tower of Hanoi worksheet repository from the author's brief and his answers given in this session: static files only and no database (the README rendered by GitHub, and later one interactive page served by GitHub Pages); the rule, a referee and the recursive comparison in JavaScript tested with node:test and no dependencies; the author's workbook (D:\TowerOfHanoi.xlsx, Patterns sheet, six goals for one to four discs) transcribed as a private test fixture and not published; his C# solution read as reference only; pegs 0, 1, 2 with 'meiosis' as a one-line aside; mathematics limited to README section 7; MIT licence. First the brief is amended with those answers, then docs/planning/solution-plan.md is written with the objective, the production split, the handoff artifacts, one module with its contract, the README outline, the tests and the phases. No code, project, build file, test, dabbler.yaml suite or packaging is touched.
+
+### Session 2 — Challenge the plan, then break it into numbered sessions
+
+**Releasable: no.**
+
+Challenge the solution plan for the Tower of Hanoi worksheet and break it into numbered sessions. First, docs/planning/solution-plan.md gains a Rationale section that tests its cuts: whether the one module (src/hanoi.js) and the README table generator (src/tables.js) should each exist, whether each export's contract is a promise a test can prove, whether the dependency direction (page and tables depend on the rule, the rule on nothing) hides the decisions most likely to change, a decision on each deferred cut (a page module; four or more pegs), and a confirmation or change of the proposed release (1.0.0, with no packaging block and no release session, because nothing is packed or pushed). Then docs/sessions/session-plan.md gains the numbered sessions from 3 on, each with step 1 Register and at most about three work steps, ordered so the skeleton (package.json, LICENSE, the stubbed src/hanoi.js and its test file, and the node --test suite declared in dabbler.yaml) comes first, the rule and the workbook fixture next, then the README, the interactive page and the handoff. No code, project, build file, test, dabbler.yaml suite or packaging is touched.
+
+### Session 3 — The skeleton
+
+**Releasable: no.**
+
+Lay down the skeleton of the rule module: write package.json (private ES module, MIT, Node 20 or later, `node --test` as its test script, no dependencies) and the MIT LICENSE in the author's git name, darndestdabbler, for 2026; write src/hanoi.js with its five exports (iterate, worksheet, solve, recursive, play) whose argument checks are written in full and throw the plan's RangeError, each body otherwise throwing Error("not yet"), and src/hanoi.test.js with the Refusals tests and the test that src/hanoi.js imports nothing; and declare the `node` suite in dabbler.yaml under testing.suites, replacing the comment that says no suite is declared.
+
+### Session 4 — The rule, the referee and the workbook
+
+**Releasable: no.**
+
+Write the rule, the referee and the workbook fixture in src/hanoi.js and its tests: implement iterate, worksheet and solve with the Each iteration and The new smallest disc tests (positions counted from 0); implement recursive and play (returning legal, finishedOn, failedAt, reason and pegs, as the plan's Contract says) with the Legal and complete, Same as recursion and The referee catches cheating tests; and transcribe the Patterns sheet of D:\TowerOfHanoi.xlsx (six goals, one to four discs, each a list of [from, to] pairs) into src/workbook.fixture.json, reading the workbook in place and committing no copy of it, with The workbook fixture test requiring solve to equal it exactly.
+
+### Session 5 — The tables and the README's first sections
+
+**Releasable: no.**
+
+Write src/tables.js, a formatter with no Hanoi logic of its own, that builds two markdown tables from src/hanoi.js: the worked columns for one goal at one, two and three discs with the rows just written marked (README section 2), and the six goals side by side at one to four discs (section 3). Run as `node src/tables.js`, it rewrites only the regions of README.md between its marker comments. Write src/tables.test.js with a test of each generator's output for one goal and one disc count, then write README.md sections 1, 2, 3 and 5 from the solution plan's *The README, section by section* (rows counted from 1), with the marker comments, fill the tables by running the generator, and add *The README cannot drift* to src/tables.test.js.
+
+### Session 6 — Play it, why it works, what it is
+
+**Releasable: no.**
+
+Add README section 4, "Play it": a table of the three-disc column for the goal 1, 0 played on the pegs, one row per move with what pegs 0, 1 and 2 hold after it, generated by a new `playTable` in `src/tables.js` from `play`'s `pegs` into its own `tables:play` marker region, with a `playTable` test in `src/tables.test.js` and the `fillRegions` test extended so the drift test covers the new region. Then write README sections 6, "Why it works" (the recursive definition beside the rule, read as a rewriting rule; the worksheet fills a whole level at a time while recursion finishes the first smaller task first), and 7, "What it is and is not" (the safe claim, the two self-similarities with odd rows counted from 1, the cost, minimality as the standard separate argument, and what is not claimed), using only the brief's safe claims and dropping every item on its To verify or drop list.
+
+### Session 7 — How it was found
+
+**Releasable: no.**
+
+Add README section 8, "How it was found", after "What it is and is not" and before "Licence": the author's own paragraph on how the rule was found, in his words, edited only for punctuation he agrees to. Without his words the step is reported blocked, and no paragraph he did not write goes in.
+
+### Session 8 — Handoff to the blog
+
+**Releasable: no.**
+
+Read README.md end to end against the brief's 'What success looks like' and correct what is wrong in it: confirm every relative link resolves to a tracked file, sections 1 to 8 are all present, and no sentence claims more than the brief's safe list; and in section 2, 'Work it through', replace the sentence that calls the even rows 'the reference rows of the column before' with one saying they are every row of the column before, retired rows included (in the three-disc column, rows 2, 4 and 6 are the whole two-disc column), as section 7 says. The generated table regions are untouched, so the README stays in step with src/tables.js. Making the repository public and tagging 1.0.0 are the author's, not steps.
+
+**Amended after acceptance:**
+
+- 2026-12-09 — step 'readme-handoff': its checks: The phrase check matched raw text, but the README wraps the corrected phrase across a line break; the check now collapses whitespace before matching. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 9 — The interactive page
+
+**Releasable: no.**
+
+Add the interactive page: page/index.html plays Animation 1, the worksheet, for one to six discs and any of the six goals, with play, back, next and reset controls and one line of narration per step. The steps first build the worksheet column by column (the seed row, then each iteration, new rows in bold, laid out as the README lays them out), then play the finished column on three drawn pegs one move at a time. Its inline script is an ES module importing worksheet and play from ../src/hanoi.js; the pegs drawn after move k are play(moves.slice(0, k), discs, from).pegs, and the page adds no Hanoi logic of its own. No author's existing page was supplied, so it is written fresh. Then README section 4 (Play it) links to the page's GitHub Pages address and section 5 (Run it) says how to open it locally over a static server, since browsers refuse module imports over file://.
+
+### Session 10 — Recursion on the worksheet (only if the author asks)
+
+**Releasable: no.**
+
+Add Animation 2, recursion on the worksheet, to page/index.html in Sol's form, as the author chose, and make it a view the reader can switch on and off at any step, not a one-time animation. A 'Show recursion' checkbox beside the disc and goal settings adds an overlay. Once the last column is on screen, nested brackets beside that column outline each recursive call of two or more discs: smaller tower, largest disc, smaller tower. Each bracket is labelled with its disc count and goal. While the moves play, the brackets that contain the current move are highlighted, and a small stack strip lists those calls from the outermost in, each with the part it is in (first smaller tower, largest disc, second smaller tower). Sol's sentence for the page appears as the overlay's caption. Turning the checkbox off removes the overlay and leaves Animation 1 as it was. The overlay is built from recursive (its move list, which equals the last column) and play (which disc each row moves). A call's rows are 2^m - 1 consecutive rows, and its goal is its middle row, so the page uses only row arithmetic and adds no Hanoi logic.
