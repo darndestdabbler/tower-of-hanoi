@@ -268,9 +268,9 @@
     {
       "number": 13,
       "title": "The move table, built the way the author built it",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-09T07:25:01.979000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-09T07:41:58.538000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
